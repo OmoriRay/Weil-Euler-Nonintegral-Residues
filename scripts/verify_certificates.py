@@ -1,219 +1,535 @@
-"""Recompute the certificates for Theorems A-C."""
-if not __debug__:
-    raise RuntimeError("Assertions required")
-from math import isqrt, comb, prod, lcm, factorial
-from decimal import Decimal as Z, getcontext
+"""Exact finite certificates for v2.0.0. All interval endpoints are integers."""
 from fractions import Fraction as F
+from math import comb, factorial, gcd, isqrt, lcm, prod
 
-# Point counts and multiplicative recurrences
-M = 5000
-P = [p for p in range(2, M + 1) if all((p % j for j in range(2, isqrt(p) + 1)))]
-c = [1] * (M + 1)
-D = c[:]
-tau = c[:]
-A = {d: c[:] for d in (1, 2, 7, 14)}
+if not __debug__:
+    raise RuntimeError("Run without -O. Assertions are the certificate checks.")
+
+LIMIT = 5000
+PRIMES = [p for p in range(2, LIMIT + 1)
+          if all(p % j for j in range(2, isqrt(p) + 1))]
+CONDUCTORS = {1: 32, 2: 64, 7: 1568, 14: 3136}
+N = 100352
+
 
 def mul(a, b):
-    return [sum((a[j] * b[k - j] for j in range(len(a)) if 0 <= k - j < len(b))) for k in range(len(a) + len(b) - 1)]
-for p in P:
-    roots = [0] * p
-    for x in range(p):
-        roots[x * x % p] += 1
-    v = [1]
-    for d, h in A.items():
-        good = 2 * d % p != 0
-        points = 1 + sum(roots[(x * x - d * d) * x % p] for x in range(p))
-        t = p + 1 - points
-        assert t * t <= 4 * p and (good or t == 0)
-        if good:
-            v = mul(v, [1, -t, p])
-        for n in range(p, M + 1, p):
-            h[n] = t * h[n // p] - (p * h[n // p ** 2] if good and n % p ** 2 == 0 else 0)
-    a = A[1][p]
-    w = [1, -a, p]
-    if p == 2:
-        u = [1]
-    elif p == 7:
-        u = [1, 0, 7]
-    elif roots[2] and roots[-7 % p]:
-        u = mul(w, w)
-    else:
-        u = [1, 0, 2 * p - a * a, 0, p * p]
-    assert mul(u, u) == v
-    for n in range(p, M + 1, p):
-        k = 1
-        while n % p ** (k + 1) == 0:
-            k += 1
-        D[n] *= comb(k + 3, 3)
-        tau[n] *= k + 1
-        c[n] = -sum((u[j] * c[n // p ** j] for j in range(1, min(k + 1, len(u)))))
-assert all((c[p] ** 2 <= 16 * p for p in P))
-assert all((abs(c[m * m]) <= m * tau[m] for m in range(1, 71)))
-assert all((c[n] ** 2 <= n * D[n] ** 2 and (3 * D[n] <= 4 * n if n % 2 else not c[n]) for n in range(1, M + 1)))
-I = [n for n in range(1, M + 1) if c[n]]
-assert all((n in P or isqrt(n) ** 2 == n for n in I if n < 1000))
+    out = [0] * (len(a) + len(b) - 1)
+    for i, u in enumerate(a):
+        for j, v in enumerate(b):
+            out[i + j] += u * v
+    return out
 
-# Machin and Euler-Maclaurin constants
-getcontext().prec = 100
-assert len(P) == 669 and len(I) == 121
-assert [(a[5], a[17]) for a in A.values()] == [(-2, 2), (2, 2), (2, -2), (-2, -2)]
-assert [c[n] for n in (1, 9, 25, 49, 81, 121, 113, 137)] == [1, -6, -6, -7, 27, -22, -28, -44]
-assert A[1][1:9] == [1, 0, 0, 0, -2, 0, 0, 0]
-assert A[2][1:17] == [1, 0, 0, 0, 2, 0, 0, 0, -3, 0, 0, 0, -6, 0, 0, 0]
-assert 32 * 64 * 1568 * 3136 == 100352 ** 2
-print('PASS 669 primes, local polynomials and coefficients through 5000')
+
+def reciprocal(poly, p):
+    """Check U(T) = p^g T^(2g) U(1/(pT))."""
+    g = len(poly) // 2
+    assert len(poly) == 2 * g + 1 and poly[0] == 1
+    assert all(poly[g + j] == p**j * poly[g - j] for j in range(g + 1))
+
+
+def local_data():
+    chars = [[1, u, v, u * v] for u in (1, -1) for v in (1, -1)]
+    for i, row in enumerate(chars):
+        assert all(sum(a * b for a, b in zip(row, col)) == 4 * (i == j)
+                   for j, col in enumerate(chars))
+    assert 3**2 % 7 == 2 and -7 % 8 == 1
+    # Tate's first additive steps on the two minimal source equations.
+    for a, f in [(-1, 5), (1, 6)]:
+        a2, a4, a6 = 3, 3 + a, 1 + a
+        b8 = 4 * a2 * a6 - a4**2
+        assert abs(-64 * a**3) == 2**6 and a4 % 2 == a6 % 2 == 0
+        if a6 % 4:
+            assert f == 6  # II
+        else:
+            assert b8 % 8 == 4 and f == 5  # III
+    for d in (1, 2):
+        level = CONDUCTORS[d]
+        assert CONDUCTORS[7 * d] == 49 * level
+        assert pow(-level, 3, 7) == 6  # chi_{-7}(-level)
+    assert prod(CONDUCTORS.values()) == N**2
+
+    coeff = {d: [1] * (LIMIT + 1) for d in CONDUCTORS}
+    c = [1] * (LIMIT + 1)
+    divisor4 = c[:]
+    tau = c[:]
+    for p in PRIMES:
+        roots = [0] * p
+        for x in range(p):
+            roots[x * x % p] += 1
+        product = [1]
+        for d, row in coeff.items():
+            good = 2 * d % p != 0
+            # Bad factors follow from additive reduction, not singular point counts.
+            if good:
+                t = p - sum(roots[(x * x - d * d) * x % p] for x in range(p))
+                assert t * t <= 4 * p
+                if p != 7 and d != 1:
+                    twist = d if d < 7 else -d
+                    assert t == (roots[twist % p] - 1) * coeff[1][p]
+                product = mul(product, [1, -t, p])
+            else:
+                t = 0
+            for n in range(p, LIMIT + 1, p):
+                row[n] = t * row[n // p]
+                if good and n % (p * p) == 0:
+                    row[n] -= p * row[n // (p * p)]
+        a = coeff[1][p]
+        if p == 2:
+            u = [1]
+        elif p == 7:
+            assert a == coeff[2][p] == 0
+            u = [1, 0, p]
+        elif roots[2] and roots[-7 % p]:
+            u = mul([1, -a, p], [1, -a, p])
+        else:
+            u = [1, 0, 2 * p - a * a, 0, p * p]
+        assert mul(u, u) == product
+        reciprocal(u, p)
+        for n in range(p, LIMIT + 1, p):
+            k = 1
+            while n % p**(k + 1) == 0:
+                k += 1
+            divisor4[n] *= comb(k + 3, 3)
+            tau[n] *= k + 1
+            c[n] = -sum(u[j] * c[n // p**j] for j in range(1, min(k + 1, len(u))))
+    assert len(PRIMES) == 669 and sum(bool(v) for v in c[1:]) == 121
+    assert [(r[5], r[17]) for r in coeff.values()] == [(-2, 2), (2, 2), (2, -2), (-2, -2)]
+    assert [c[n] for n in (1, 9, 25, 49, 81, 113, 121, 137)] == [1, -6, -6, -7, 27, -28, -22, -44]
+    for n in range(1, LIMIT + 1):
+        assert c[n]**2 <= n * divisor4[n]**2
+        assert 3 * divisor4[n] <= 4 * n if n % 2 else c[n] == 0
+        assert all(row[n]**2 <= n * tau[n]**2 for row in coeff.values())
+    assert all(abs(c[m * m]) <= m * tau[m] for m in range(1, isqrt(LIMIT) + 1))
+    assert all(not c[n] or n in PRIMES or isqrt(n)**2 == n for n in range(1, 1000))
+    print("PASS A/B: descent matrix, bad-prime data, 669 local squares, coefficients to 5000")
+    return coeff, c
+
+
+def eta_checks(coeff):
+    for d, powers in [(1, {4: 2, 8: 2}), (2, {4: -2, 8: 8, 16: -2})]:
+        level = CONDUCTORS[d]
+        assert sum(powers.values()) == 4
+        assert sum(j * r for j, r in powers.items()) == 24
+        assert all(powers[level // j] == r for j, r in powers.items())
+        assert prod(F(j)**r for j, r in powers.items()) == level**2
+        for c in range(1, level + 1):
+            if level % c == 0:
+                assert sum(F(gcd(c, j)**2 * r, j) for j, r in powers.items()) > 0
+        bound = level // 4
+        series = [0, 1] + [0] * (bound - 1)
+        for j, r in powers.items():
+            for step in range(j, bound + 1, j):
+                # Multiply by (1-q^step) or divide by it, in place.
+                for _ in range(abs(r)):
+                    if r > 0:
+                        for i in range(bound, step - 1, -1):
+                            series[i] -= series[i - step]
+                    else:
+                        for i in range(step, bound + 1):
+                            series[i] += series[i - step]
+        assert series[1:] == coeff[d][1:bound + 1]
+        assert [(i, v) for i, v in enumerate(series) if v] == (
+            [(1, 1), (5, -2)] if d == 1 else [(1, 1), (5, 2), (9, -3), (13, -6)])
+    print("PASS A: eta congruences, cusps, Fricke symmetry and both Sturm comparisons")
+
+
+# [lo/S, hi/S]. Floor lower endpoints and ceil upper endpoints, including negatives.
+S = 10**72
+
+
+class Interval:
+    __slots__ = ("lo", "hi")
+
+    def __init__(self, lo, hi):
+        assert lo <= hi
+        self.lo, self.hi = lo, hi
+
+    def __add__(self, other):
+        return Interval(self.lo + other.lo, self.hi + other.hi)
+
+    def __neg__(self):
+        return Interval(-self.hi, -self.lo)
+
+    def __sub__(self, other):
+        return self + (-other)
+
+    def __mul__(self, other):
+        if isinstance(other, int):
+            a, b = self.lo * other, self.hi * other
+            return Interval(min(a, b), max(a, b))
+        a, b = self.lo, self.hi
+        c, d = other.lo, other.hi
+        if a >= 0 and c >= 0:
+            return Interval(a * c // S, -(-b * d // S))
+        products = (a * c, a * d, b * c, b * d)
+        return Interval(min(products) // S, -(-max(products) // S))
+
+    def __truediv__(self, other):
+        if isinstance(other, int):
+            assert other > 0
+            return Interval(self.lo // other, -(-self.hi // other))
+        assert other.lo > 0
+        return self * Interval(S**2 // other.hi, -(-S**2 // other.lo))
+
+    def sqrt(self):
+        return Interval(isqrt(self.lo * S), isqrt(self.hi * S) + 1)
+
+    def widen(self, units):
+        return Interval(self.lo - units, self.hi + units)
+
+    def inside(self, low, high):
+        return F(low) * S < self.lo and self.hi < F(high) * S
+
+
+def exact(x):
+    y = F(x) * S
+    return Interval(y.numerator // y.denominator, -(-y.numerator // y.denominator))
+
+
+ONE = exact(1)
+ZERO = exact(0)
+
+
+def exp(x):
+    z = x / 512
+    assert z.inside(-1, 1)
+    value = ONE
+    for k in range(56, 0, -1):
+        value = ONE + value * z / k
+    value = value.widen(1)  # e/57! < 1/S
+    for _ in range(9):
+        value = value * value
+    return value
+
+
+def log_unit(x):
+    assert S <= x.lo <= x.hi <= 2 * S
+    z = (x - ONE) / (x + ONE)
+    square = z * z
+    value = ZERO
+    for j in range(79, -1, -1):
+        value = value * square + ONE / (2 * j + 1)
+    return (value * z * 2).widen(1)
+
+
+LOG2 = log_unit(exact(2))
+
+
+def log(x):
+    k = 0
+    while x.lo < S:
+        x = x * 2
+        k -= 1
+    while x.hi > 2 * S:
+        x = x / 2
+        k += 1
+    return log_unit(x) + LOG2 * k
+
 
 def atan_inv(n):
-    return sum((Z((-1) ** i) / ((2 * i + 1) * n ** (2 * i + 1)) for i in range(80)))
-p0 = 16 * atan_inv(5) - 4 * atan_inv(239)
-C = 4 * p0 / Z(100352).sqrt().sqrt()
-bernoulli = [F(1)]
-for j in range(1, 43):
-    bernoulli.append(-sum((comb(j + 1, k) * v for k, v in enumerate(bernoulli))) / (j + 1))
-G = sum((1 / Z(j) for j in range(1, 1001))) - Z(1000).ln() - Z(1) / 2000
-for j in range(2, 41, 2):
-    G += Z(bernoulli[j].numerator) / (bernoulli[j].denominator * j * 1000 ** j)
-assert Z('.7059') < C < Z('.7062')
-
-assert 16 * 10**110 < 161 * 5**161
-assert abs(bernoulli[42]) * 10**105 < 42 * 1000**42
-assert C * Z(M).sqrt() < 50
-assert 10 * 202**2 * 25**402 * 10**180 < factorial(201)**2
-assert 50 * 625 * 203**2 < 202**4
+    return sum(F((-1)**i, (2 * i + 1) * n**(2 * i + 1)) for i in range(80))
 
 
-def pair(n):
-    x = C * Z(n).sqrt()
-    b = Z(1)
-    h = (2 / x).ln() - G
-    f = h
-    g = h - Z('.5')
-    for j in range(1, 201):
-        b *= x * x / (4 * j * j)
-        h += Z(1) / j
-        f += b * h
-        g += b * ((j + 1) * h - Z('.5'))
-    return (c[n] * f, c[n] * g)
+def constants():
+    assert 3 * S < factorial(57) and 3 * S < 3**161
+    assert 20 * S < 161 * 5**161
+    pi = exact(16 * atan_inv(5) - 4 * atan_inv(239)).widen(1)
+    bernoulli = [F(1)]
+    for j in range(1, 43):
+        bernoulli.append(-sum(comb(j + 1, k) * v for k, v in enumerate(bernoulli)) / (j + 1))
+    assert abs(bernoulli[42]) * S < 42 * 1000**42
+    h = sum(F(1, j) for j in range(1, 1001)) - F(1, 2000)
+    h += sum(bernoulli[j] / (j * 1000**j) for j in range(2, 41, 2))
+    gamma = (exact(h) - log(exact(1000))).widen(1)
+    assert pi.inside("3.14159265358979", "3.14159265358980")
+    assert gamma.inside(".57721566490153", ".57721566490154")
+    return pi, gamma
 
 
-V = {n: pair(n) for n in I}
-
-# Outward bounds, including the omitted infinite tails
-groups = [[1], [9, 25, 49], [81], [121], [113, 137], [p for p in P if 193 <= p < 1000], [m * m for m in range(13, 32, 2)], range(1000, 5001)]
-assert sorted((n for row in groups for n in row if c[n])) == I
-upper = list(map(Z, '.656 -.722 .024 0 .0165 .009 .006 .0003'.split()))
-lower = list(map(Z, '.250 .150 -.0816 0 -.0726 -.1026 -.0684 -.004'.split()))
-
-def tail(u, q, h, a):
-    r = Z(u).sqrt()
-    b = Z('.7059')
-    delta = b - (2 * a + 1) / r
-    assert delta > 0
-    return Z(h) * r.sqrt() ** int(4 * a) * (-b * r).exp() * (1 + 2 * r / (q * delta))
-
-def tails(u):
-    return (tail(u, 1, 2, Z('1.25')), tail(u, 1, '.72', Z('1.75')))
-assert tail(193, 8, 6, Z('.25')) < Z('.00839')
-ratio = Z('-1.4118').exp()
-assert 3 * Z('-9.1767').exp() * (13 + 2 * ratio / (1 - ratio)) / (1 - ratio) < Z('.00560')
-assert 2 * (Z('.7062') / 2 + 3 / (16 * Z(1000).sqrt())) < Z('.719')
-assert C * Z(1000).sqrt() / 2 + Z(3) / 16 < Z('11.4')
-assert tails(1000)[0] < Z('.000244') and tails(1000)[1] < Z('.00293')
-assert tails(5001)[0] < Z('4e-15') and tails(5001)[1] < Z('1e-13')
-assert Z('.650') < V[1][0] < Z('.656')
-assert (p0 / Z('1.4118')).sqrt() < Z('1.5')
-for row, low in zip(groups[1:5], ['.331', '-.056', '.012', '.037']):
-    assert Z(low) < sum(V[n][1] for n in row) < Z(low) + Z('.001')
-assert V[81][0] < Z('.023') and V[113][0] + V[137][0] < Z('-.011')
-for row, U, L in zip(groups, upper, lower):
-    f, g = map(sum, zip(*(V[n] for n in row if n in V)))
-    print('Bessel', f'{f:.14f}', f'{g:.14f}')
-    assert f + Z('2e-13') < U and g - Z('2e-13') > L
-assert sum(upper) == Z('-.0102') and sum(lower) == Z('.0708')
-for n, u in zip([9, 25, 49], ['-.583', '-.112', '-.027']):
-    assert V[n][0] + Z('1e-20') < Z(u)
-print('PASS Bessel sums through 5000', *(f'{sum(z):.15f}' for z in zip(*V.values())))
-
-# Midpoint error budget
-base = Z('.11')
-
-def omitted(start, step):
-    return 4 / base * (-base * start).exp() / (1 - (-base * step).exp())
-mid = 5 * 192 / (24 * base ** 2 * 1024 ** 2)
-assert omitted(161, 1) < Z('7.11e-6') and omitted(148, 148) < Z('3.1e-6')
-err = Z('.0032')
-rounding = Z('0.00000051')
-assert mid < Z('.003153') and Z(5).exp() > 148
-assert mid + omitted(161, 1) + omitted(148, 148) + rounding < err
-extra = 5 + 1 / (148 * base)
-assert 6 * mid + 5 * omitted(161, 1) + extra * omitted(148, 148) + rounding < Z('.019')
-assert 7**82 * 10**52 < 6 * factorial(82)
-assert 8 * Z('.01') / base**2 < Z('6.62')
-display = {
-    1: '0.590170 0.377803 0.375244',
-    2: '1.180341 0.587504 0.580975',
-    7: '18.667883 4.762483 4.656309',
-    14: '26.658474 0.034618 -0.137521',
-}
-getcontext().prec = 45
-
-def trig(x, k):
-    v = x if k else Z(1)
-    s = v
-    for j in range(2 + k, 82 + k, 2):
-        v = -v * x * x / (j * (j - 1))
-        s += v
-    return s
+def trig(x, odd):
+    assert x.inside(-7, 7)
+    term = x if odd else ONE
+    value = term
+    square = x * x
+    for j in range(2 + odd, 82 + odd, 2):
+        term = -term * square / (j * (j - 1))
+        value = value + term
+    return value.widen(-(-S * 7**82 // factorial(82)))
 
 
-for d, N in zip(A, [32, 64, 1568, 3136]):
-    k = int(d >= 7)
-    q = 2 * p0 / Z(N).sqrt()
-    T = [Z(0)] * 3
+def horner(coeff, r):
+    # Outward Horner evaluation at positive r, retaining signs at both endpoints.
+    assert r.lo > 0
+    a = b = 0
+    for t in reversed(coeff):
+        a = (a + t) * (r.lo if a + t >= 0 else r.hi) // S
+        b = -((-(b + t)) * (r.hi if b + t >= 0 else r.lo) // S)
+    return Interval(a, b)
+
+
+def critical_line(coeff, pi):
+    base = exact(".11")
+    mid = exact(5 * 192) / (base * base * (24 * 1024**2))
+    tail_n = exact(4) / base * exp(-base * 161) / (ONE - exp(-base))
+    tail_x = exact(4) / base * exp(-base * 148) / (ONE - exp(-base * 148))
+    assert exp(exact(5)).lo > 148 * S
+    assert mid.inside(0, ".003153")
+    assert tail_n.inside(0, "7.11e-6") and tail_x.inside(0, "3.10e-6")
+    rounding = exact("0.0000005")
+    assert (mid + tail_n + tail_x + rounding).inside(0, ".0032")
+    extra = exact(5) + ONE / (base * 148)
+    assert extra.inside(5, "5.07")
+    assert (mid * 6 + tail_n * 5 + tail_x * extra + rounding).inside(0, ".019")
+    assert (exact(".08") / (base * base)).inside(0, "6.62")
+    display = {
+        1: "0.590170 0.377803 0.375244",
+        2: "1.180341 0.587504 0.580975",
+        7: "18.667883 4.762483 4.656309",
+        14: "26.658474 0.034618 -0.137521",
+    }
+    sums = {d: [ZERO] * 3 for d in coeff}
+    scales = {d: pi * 2 / exact(level).sqrt() for d, level in CONDUCTORS.items()}
+    rows = {d: [v * S for v in row[1:161]] for d, row in coeff.items()}
     for j in range(5120):
-        u = Z(2 * j + 1) / 2048
-        x = u.exp()
-        r = (-q * x).exp()
-        y = Z(0)
-        for n in range(160, 0, -1):
-            y = (y + A[d][n]) * r
-        for i, z in enumerate([u if k else 1, trig(u * 136 / 100, k), trig(u * 137 / 100, k)]):
-            T[i] += 2 * x * y * z
-    print(d, *(f'{z / 1024:.10f}' for z in T))
-    center, left, right = [z / 1024 for z in T]
-    assert ' '.join(f'{z / 1024:.6f}' for z in T) == display[d]
-    assert q > base and center > Z('.019')
-    if d != 14:
-        assert min(left, right) - err > 4 * Z('.01') / q ** 2
-    else:
-        assert left > err and right < -err
-        assert (right - left + 2 * err) * 100 < Z('-16.57') < -8 * Z('.01') / q ** 2
-print('PASS central orders and isolated simple zero')
+        u = exact(2 * j + 1) / 2048
+        x = exp(u)
+        for odd, pair in enumerate(((1, 2), (7, 14))):
+            weights = [u if odd else ONE, trig(u * 136 / 100, odd), trig(u * 137 / 100, odd)]
+            for d in pair:
+                r = exp(-scales[d] * x)
+                y = horner(rows[d], r) * x * 2
+                sums[d] = [v + y * z for v, z in zip(sums[d], weights)]
+    err = F(".0032")
+    orders = []
+    for d, values in sums.items():
+        shown = list(map(F, display[d].split()))
+        for value, t in zip(values, shown):
+            assert (value / 1024).inside(t - F(1, 2000000), t + F(1, 2000000))
+        center, left, right = shown
+        q = scales[d]
+        assert q.lo > base.hi and center > F(".019")
+        orders.append(int(d in (7, 14)))
+        if d != 14:
+            assert (exact(".04") / (q * q)).inside(0, min(left, right) - err)
+        else:
+            assert left > err and right < -err
+            assert (right - left + 2 * err) * 100 < F("-16.57") < F("-6.62")
+    assert F(sum(orders), 2) == 1
+    changes = sum(v[1].lo > 0 > v[2].hi for v in sums.values())
+    assert F(changes, 2) == F(1, 2)
+    print("PASS A: 12 midpoint enclosures, central orders 0,0,1,1 and one simple zero (1.36,1.37)")
 
-# Corner search with a common denominator and relaxed free coordinates
-for d, expected in [(10, F(1687949, 627)), (20, F(5549873002541, 1529811)), (50, F(21561881867144902129074112592336759, 3898178320120162441))]:
-    J = range(1, d + 1)
-    X = [4 * j + (j <= d // 2) for j in J]
-    W = sum((prod((F(y, abs(x - y)) for y in X if y != x)) for x in X))
 
-    def factors(x, k):
-        a, b = [F(y, abs(x - y)) if x // 4 != k else F(1) for y in [4 * k, 4 * k + 1]]
-        L = lcm(a.denominator, b.denominator)
-        return (L, int(a * L), int(b * L))
-    B = [[factors(x, k) for k in J] for j in J for x in (4 * j, 4 * j + 1)]
-    L = lcm(*(prod((a for a, b, c0 in row)) for row in B))
-    V = [L // prod((a for a, b, c0 in row)) * prod((max(b, c0) for a, b, c0 in row)) for row in B]
-    order = sorted(range(d), key=lambda j: abs(2 * j + 1 - d))
+def bessel(c, pi, gamma):
+    scale = pi * 4 / exact(N).sqrt().sqrt()
+    base = exact(".7059")
+    assert scale.inside(".7059", ".7062")
+    assert (pi / (base * 2)).sqrt().inside(0, "1.5")
+    assert 10 * 202**2 * 25**402 * 10**180 < factorial(201)**2
+    assert 50 * 625 * 203**2 < 202**4
+    harmonic = [ZERO]
+    for j in range(1, 201):
+        harmonic.append(harmonic[-1] + ONE / j)
+    f = g = ZERO
+    for n in range(1, LIMIT + 1):
+        if not c[n]:
+            continue
+        x = scale * exact(n).sqrt()
+        assert x.inside(".7", 50)
+        square = x * x / 4
+        b = ONE
+        offset = LOG2 - log(x) - gamma
+        assert offset.inside(-6, 6)
+        k0 = deriv = ZERO
+        for j, h in enumerate(harmonic):
+            if j:
+                b = b * square / (j * j)
+            term = offset + h
+            k0 = k0 + b * term
+            deriv = deriv + b * (term * (j + 1) - ONE / 2)
+        f = f + k0.widen(1) * c[n]
+        g = g + deriv.widen(1) * c[n]
+    assert f.inside("-.070902510365263", "-.070902510365261")
+    assert g.inside(".611296123046817", ".611296123046819")
 
-    def visit(i, v):
-        if sum(map(max, v[::2], v[1::2])) <= int(W * L):
-            return
-        assert i < d
-        j = order[i]
-        for bit in (0, 1):
-            w = [t // max(row[j][1:]) * row[j][1 + bit] for t, row in zip(v, B)]
-            w[2 * j + 1 - bit] = 0
-            visit(i + 1, w)
-    assert W == expected and W < F(10, 3) ** d
-    visit(0, V)
-    print('PASS grid', d, W)
+    root = exact(LIMIT + 1).sqrt()
+    assert (exact(2) * (scale / 2 + exact(3) / (root * 16))).inside(0, ".72")
+
+    def tail(power, constant):
+        # a = power/4 in the integral comparison.
+        delta = base - exact(power + 2) / (root * 2)
+        assert delta.lo > 0
+        value = exact(constant) * exp(-base * root) * (ONE + root * 2 / delta)
+        for _ in range(power):
+            value = value * root.sqrt()
+        return value
+
+    tf, tg = tail(5, 2), tail(7, ".72")
+    assert tf.inside(0, "4e-15") and tg.inside(0, "1e-13")
+    assert f.widen(tf.hi).inside("-.070902511", "-.070902510")
+    assert g.widen(tg.hi).inside(".611296123", ".611296124")
+    print("PASS B: 121 pairs, Bessel series and both infinite tails; both reflection signs excluded")
+
+
+def binomial_factor(step, value, power):
+    poly = [0] * (step * power + 1)
+    for j in range(power + 1):
+        poly[step * j] = comb(power, j) * value**j
+    return poly
+
+
+def character_products():
+    # For each elementary component, a nonzero vector has equally many
+    # character values of each exponent. Combine the coprime orders by CRT.
+    cases = 0
+    for m in list(range(1, 65)) + [81, 128, 625, 1024, 2**20]:
+        remaining = m
+        group_order = radical = 1
+        orders = {1}
+        moduli = set()
+        for ell in PRIMES:
+            if remaining % ell:
+                continue
+            radical *= ell
+            rank = 1
+            while remaining % ell == 0:
+                remaining //= ell
+                rank += 1
+            group_order *= ell**rank
+            orders |= {f * ell for f in orders}
+            for _ in range(rank):
+                modulus = next(q for q in PRIMES if q % ell == 1 and q not in moduli)
+                moduli.add(modulus)
+                assert len({pow(a, ell, modulus) for a in range(1, modulus)}) * ell == modulus - 1
+        assert remaining == 1 and group_order == m * radical
+        assert orders == {f for f in range(1, radical + 1) if radical % f == 0}
+        for f in sorted(orders):
+            # x = p T^2. Verify (1-x^f)(1+x^f)=1-x^(2f) before powering.
+            p = next(q for q in PRIMES if q not in moduli)
+            plus = binomial_factor(2 * f, p**f, 1)
+            minus = binomial_factor(2 * f, -(p**f), 1)
+            assert mul(plus, minus) == binomial_factor(4 * f, -(p**(2 * f)), 1)
+            k = group_order // (m * f)
+            assert k * f * m == group_order
+            poly = binomial_factor(2 * f, p**f, k)
+            assert len(poly) == 2 * radical + 1
+            reciprocal(poly, p)
+            reciprocal(mul(poly, [1, 0, -2 * p, 0, p * p]), p)
+            cases += 1
+        # Also f=1 at every omitted prime. Compare all possible power divisors.
+        for p in moduli:
+            reciprocal(binomial_factor(2, p, radical), p)
+        for a in range(1, group_order + 1) if m <= 64 else (m, 2 * m):
+            assert all(group_order % (a * f) == 0 for f in orders) == (m % a == 0)
+        for numerator in (-2 * m - 1, -1, 1, m + 1):
+            shift = max(0, -numerator // (2 * m) + 1)
+            exponent = numerator + 2 * shift * m
+            residue = F(exponent, m) - 2 * shift
+            assert exponent > 0 and residue == F(numerator, m)
+            assert residue.denominator == m // gcd(numerator, m)
+    print(f"PASS C: 69 denominators, {cases} order cases, bad factors and signed residues")
+
+
+def cardinal(nodes, x):
+    return [prod(F(x - z, y - z) for z in nodes if z != y) for y in nodes]
+
+
+def power_sum(trace, p, k):
+    a, b = 2, trace
+    for _ in range(k):
+        a, b = b, trace * b - p * a
+    return a
+
+
+def transfer_checks():
+    # Square-spaced cardinal bounds, including evaluation between integers.
+    for d in (1, 2, 10, 20, 50):
+        squares = [j * j for j in range(1, d + 1)]
+        for j, w in enumerate(cardinal(squares, 0), 1):
+            assert abs(w) == F(2 * factorial(d)**2, factorial(d - j) * factorial(d + j))
+        for offset in (0, 1, F(1, 2)):
+            nodes = [4 * x + (i % 2) for i, x in enumerate(squares)]
+            weights = cardinal(nodes, offset)
+            assert max(map(abs, weights)) < 16
+            for k in range(d):
+                assert sum(w * p**k for p, w in zip(nodes, weights)) == offset**k
+    # A finite block with the prescribed d,h,M. This does not assume any
+    # effective threshold in the prime number theorem in short intervals.
+    n, h, d, count = 2**16, 2**12, 2, 16
+    assert h**4 == n**3 and d**16 == n
+    assert (100 * count)**3 <= n**2 < (100 * (count + 1))**3
+    columns = []
+    for j in range(1, d + 1):
+        left = n + j * j * h
+        primes = [p for p in range(left, left + h // 4 + 1)
+                  if all(p % q for q in PRIMES if q * q <= p)]
+        assert len(primes) >= count and left + h // 4 < LIMIT**2
+        columns.append(primes[:count])
+    weights = {}
+    for nodes in zip(*columns):
+        for p, w in zip(nodes, cardinal(nodes, n)):
+            weights[p] = w / count
+    assert len(weights) == count * d and max(map(abs, weights.values())) < F(16, count)
+    assert sum(weights.values()) == 1 and sum(p * w for p, w in weights.items()) == n
+    # One atom at u=8 of mass 1/37, a_2=0. At each recipient test nearest
+    # rounding, cancellation, the Weil inequality and the formal log series.
+    target = -F(n, 8 * 37)
+    source = F(power_sum(0, 2, 16), 16)
+    assert source == 32
+    for p, w in weights.items():
+        incoming = (target - source) * w
+        trace = (incoming + F(1, 2)) // 1
+        error = incoming - trace
+        assert -F(1, 2) <= error < F(1, 2) and error - incoming == -trace
+        assert trace**2 < 4 * p
+        reciprocal([1, -trace, p], p)
+        # -T U'/U has coefficient alpha^k+beta^k.
+        seq = [0] + [power_sum(trace, p, k) for k in range(1, 13)]
+        assert mul(seq, [1, -trace, p])[:13] == [0, trace, -2 * p] + [0] * 10
+    print("PASS D: square grids, exact moments through degree 49, transfer to 32 primes")
+
+
+def residues():
+    # A Fourier monomial of frequency j contributes exactly at k=j.
+    # Pairs store the rational and sqrt(2) coordinates separately.
+    for cutoff in (1, 7, 64):
+        modes = [(j, F(1, abs(j))) for j in range(-cutoff, cutoff + 1) if j]
+        period = 1
+        for k in range(-cutoff - 1, cutoff + 2):
+            r = sum((a for j, a in modes if j - k == 0), F(0))
+            if 0 < abs(k) <= cutoff:
+                assert r == F(1, abs(k))
+                period = lcm(period, r.denominator)
+            else:
+                assert not r
+            odd_atom = (F(0), F(1 - (-1)**(k % 2), 2))
+            assert odd_atom == (0, k % 2)
+        assert all(period % j == 0 for j in range(1, cutoff + 1))
+        assert period >= cutoff
+    # Single-prime Catalan expansion and the first Gauss congruences.
+    poly = [1]
+    for j in range(1, 101):
+        a, rem = divmod(comb(2 * j - 2, j - 1), j)
+        assert not rem
+        poly.extend([0, 2 * (-1)**(j - 1) * a])
+    assert mul(poly, poly)[:201] == [1, 0, 4] + [0] * 198
+    u = [0] * 201
+    for j in range(2, 201, 2):
+        u[j] = 4 * (j == 2) - 4 * u[j - 2]
+    assert mul(u, poly)[:201] == [j * a for j, a in enumerate(poly)]
+    for p in PRIMES:
+        for m in range(1, 200 // p + 1):
+            assert (u[m * p] - u[m]) % p == 0
+    print("PASS D/E: Fourier modes, irrational atom, Catalan and Gauss identities")
+
+
+if __name__ == "__main__":
+    coefficients, root = local_data()
+    eta_checks(coefficients)
+    pi_interval, gamma_interval = constants()
+    critical_line(coefficients, pi_interval)
+    bessel(root, pi_interval, gamma_interval)
+    character_products()
+    transfer_checks()
+    residues()
+    print("PASS v2.0.0: all finite certificates (integer and rational arithmetic)")
