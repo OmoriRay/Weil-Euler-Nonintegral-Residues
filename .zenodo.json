@@ -1,0 +1,12 @@
+{
+  "title": "Euler Products with Integral Weil Factors and Nonintegral Logarithmic Residues",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "creators": [
+    {
+      "name": "omoriray"
+    }
+  ],
+  "description": "An everywhere locally square abelian fourfold, two analytic obstructions to a global square root, and quadratic Weil factors with irrational logarithmic residues. Includes reproducible arithmetic certificates.",
+  "license": "MIT"
+}

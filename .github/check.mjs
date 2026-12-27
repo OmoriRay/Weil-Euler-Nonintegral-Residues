@@ -1,0 +1,127 @@
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { closeSync, openSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { inflateSync } from 'node:zlib';
+
+const editions = ['main', 'tlms-submission'];
+const read = file => readFileSync(file, 'utf8');
+function asciiTree(dir) {
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (entry.name === '.git') continue;
+    const path = dir + '/' + entry.name;
+    if (entry.isDirectory()) asciiTree(path);
+    else {
+      assert(entry.isFile(), path);
+      assert(!readFileSync(path).some(b => b > 127), 'Non-ASCII bytes in ' + path);
+    }
+  }
+}
+
+function run(command, args, cwd, log) {
+  const fd = openSync(log, 'w');
+  let result;
+  try {
+    result = spawnSync(command, args, {
+      cwd, stdio: ['ignore', fd, fd],
+      env: { ...process.env, FONTCONFIG_FILE: resolve('.github/fonts.conf') }
+    });
+  } finally {
+    closeSync(fd);
+  }
+  if (result.error) throw result.error;
+  const output = read(log);
+  process.stdout.write(output);
+  assert.equal(result.status, 0, command + ' failed, see ' + log);
+  assert.doesNotMatch(output, /warning:|error:|(?:over|under)full \\[hv]box/i);
+  unlinkSync(log);
+}
+
+// Tectonic 0.17 writes Flate streams and a single full cross-reference stream.
+// Wrap the compressed bytes losslessly. Only physical offsets change.
+function asciiPdf(path, pages) {
+  const data = readFileSync(path);
+  const raw = data.toString('latin1');
+  const start = Number(/startxref\s+(\d+)\s+%%EOF\s*$/.exec(raw)[1]);
+  function stream(offset) {
+    const end = raw.indexOf('\nstream\n', offset);
+    assert(end > offset);
+    const header = raw.slice(offset, end);
+    const length = Number(/\/Length (\d+)/.exec(header)[1]);
+    const bytes = data.subarray(end + 8, end + 8 + length);
+    assert(raw.startsWith('\nendstream\nendobj', end + 8 + length));
+    return { header, bytes };
+  }
+  const xref = stream(start);
+  assert.match(xref.header, /\/Type\/XRef/);
+  assert.doesNotMatch(xref.header, /\/Index|\/Prev/);
+  const table = inflateSync(xref.bytes);
+  const [, a, b, c] = /\/W\[(\d+) (\d+) (\d+)\]/.exec(xref.header).map(Number);
+  const width = a + b + c;
+  assert.equal(table.length, width * Number(/\/Size (\d+)/.exec(xref.header)[1]));
+  let pdf = '%PDF-1.5\n';
+  let count = 0;
+  function emit(header, bytes, compressed) {
+    const hex = bytes.toString('hex').match(/.{1,100}/g).join('\n') + '>';
+    assert.match(header, /\/Filter\/FlateDecode/);
+    pdf += header.replace('/Filter/FlateDecode', compressed ?
+      '/Filter[/ASCIIHexDecode/FlateDecode]' : '/Filter/ASCIIHexDecode')
+      .replace(/\/Length \d+/, '/Length ' + hex.length);
+    pdf += '\nstream\n' + hex + '\nendstream\nendobj\n';
+  }
+  const offsets = [];
+  for (let i = 0; i < table.length; i += width) {
+    if (table.readUIntBE(i, a) !== 1) continue;
+    const offset = table.readUIntBE(i + a, b);
+    assert(raw.startsWith(i / width + ' 0 obj\n', offset));
+    if (offset === start) continue;
+    const { header, bytes } = stream(offset);
+    if (header.includes('/Type/ObjStm')) {
+      count += inflateSync(bytes).toString('latin1').match(/\/Type\s*\/Page\b/g)?.length ?? 0;
+    }
+    table.writeUIntBE(pdf.length, i + a, b);
+    offsets.push([pdf.length, bytes]);
+    emit(header, bytes, true);
+  }
+  assert.equal(count, pages);
+  const newStart = pdf.length;
+  table.writeUIntBE(newStart, parseInt(xref.header, 10) * width + a, b);
+  emit(xref.header, table, false);
+  pdf += 'startxref\n' + newStart + '\n%%EOF\n';
+  assert.doesNotMatch(pdf, /[^\x00-\x7f]/);
+  for (const [offset, bytes] of [...offsets, [newStart, table]]) {
+    const pos = pdf.indexOf('\nstream\n', offset) + 8;
+    const len = Number(/\/Length (\d+)/.exec(pdf.slice(offset, pos))[1]);
+    assert(pdf.startsWith('>\nendstream', pos + len - 1));
+    assert(Buffer.from(pdf.slice(pos, pos + len - 1).replace(/\s/g, ''), 'hex').equals(bytes));
+  }
+  writeFileSync(path, pdf, 'ascii');
+}
+
+const source = read('paper/main.tex');
+assert.equal(read('paper/tlms-submission.tex'), source, 'Editions differ');
+assert.match(source, /% BEGIN_DISCLOSURE\s+\\paragraph\{Methodology and AI Assistance Disclosure\}[^%]+% END_DISCLOSURE/);
+assert(source.includes('\\author{omoriray}'));
+assert.deepEqual(JSON.parse(read('.zenodo.json')).creators, [{ name: 'omoriray' }]);
+const keys = pattern => [...source.matchAll(pattern)].map(m => m[1]);
+const labels = keys(/\\(?:label|bibitem)\{([^}]+)\}/g);
+assert.equal(labels.length, new Set(labels).size);
+for (const key of keys(/\\(?:ref|eqref|pageref|cite)(?:\[[^\]]*\])?\{([^}]+)\}/g)) {
+  for (const item of key.split(',')) assert(labels.includes(item.trim()), key);
+}
+run('python', ['-B', '-X', 'utf8', 'scripts/verify_certificates.py'], '.', '.github/python.log');
+const counts = editions.map(name => {
+  run('tectonic', ['--color', 'never', '--keep-logs', name + '.tex'], 'paper', '.github/build.log');
+  const log = 'paper/' + name + '.log';
+  const tex = read(log);
+  assert.doesNotMatch(tex, /^!|(?:over|under)full \\[hv]box|warning:|undefined (?:references|citations)|multiply defined/im);
+  const pages = Number(/Output written on .*?\.xdv \((\d+) pages?[,)]/.exec(tex)[1]);
+  assert(pages > 0);
+  asciiPdf('paper/' + name + '.pdf', pages);
+  unlinkSync(log);
+  console.log(name + ': ' + pages + ' pages, clean logs, verified PDF streams');
+  return pages;
+});
+assert.equal(counts[0], counts[1]);
+asciiTree('.');
+console.log('PASS ASCII, references, identical editions and page counts');
