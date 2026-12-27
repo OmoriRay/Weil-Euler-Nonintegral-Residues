@@ -1,4 +1,4 @@
-"""Exact finite certificates for v2.0.0. All interval endpoints are integers."""
+"""Exact finite certificates for v2.0.1. All interval endpoints are integers."""
 from fractions import Fraction as F
 from math import comb, factorial, gcd, isqrt, lcm, prod
 
@@ -35,13 +35,19 @@ def local_data():
     assert 3**2 % 7 == 2 and -7 % 8 == 1
     # Tate's first additive steps on the two minimal source equations.
     for a, f in [(-1, 5), (1, 6)]:
-        a2, a4, a6 = 3, 3 + a, 1 + a
-        b8 = 4 * a2 * a6 - a4**2
-        assert abs(-64 * a**3) == 2**6 and a4 % 2 == a6 % 2 == 0
+        # (x,y) -> (x+1,y+x) puts the double tangent at y=0.
+        a1, a2, a3, a4, a6 = 2, 2, 0, 3 + a, 1 + a
+        assert all(t % 2 == 0 for t in (a1, a2, a3, a4, a6))
+        b2, b4, b6 = a1**2 + 4 * a2, 2 * a4 + a1 * a3, a3**2 + 4 * a6
+        b8 = b2 * a6 - a1 * a3 * a4 + a2 * a3**2 - a4**2
+        delta = -b2**2 * b8 - 8 * b4**3 - 27 * b6**2 + 9 * b2 * b4 * b6
+        assert delta == -64 * a**3 and (b2**2 - 24 * b4) % 2 == 0
         if a6 % 4:
-            assert f == 6  # II
+            components = 1  # II
         else:
-            assert b8 % 8 == 4 and f == 5  # III
+            assert b8 % 8 == 4
+            components = 2  # III
+        assert 6 + 1 - components == f
     for d in (1, 2):
         level = CONDUCTORS[d]
         assert CONDUCTORS[7 * d] == 49 * level
@@ -101,6 +107,15 @@ def local_data():
         assert all(row[n]**2 <= n * tau[n]**2 for row in coeff.values())
     assert all(abs(c[m * m]) <= m * tau[m] for m in range(1, isqrt(LIMIT) + 1))
     assert all(not c[n] or n in PRIMES or isqrt(n)**2 == n for n in range(1, 1000))
+    # Verify F^2 = G again on full Dirichlet coefficients, including mixed indices.
+    def convolve(a, b):
+        out = [0] * (LIMIT + 1)
+        for m in range(1, LIMIT + 1):
+            for j in range(1, LIMIT // m + 1):
+                out[m * j] += a[m] * b[j]
+        return out
+
+    assert convolve(c, c) == convolve(convolve(coeff[1], coeff[2]), convolve(coeff[7], coeff[14]))
     print("PASS A/B: descent matrix, bad-prime data, 669 local squares, coefficients to 5000")
     return coeff, c
 
@@ -109,13 +124,17 @@ def eta_checks(coeff):
     for d, powers in [(1, {4: 2, 8: 2}), (2, {4: -2, 8: 8, 16: -2})]:
         level = CONDUCTORS[d]
         assert sum(powers.values()) == 4
+        assert all(level % j == 0 for j in powers)
         assert sum(j * r for j, r in powers.items()) == 24
+        assert sum(level // j * r for j, r in powers.items()) == 24
         assert all(powers[level // j] == r for j, r in powers.items())
         assert prod(F(j)**r for j, r in powers.items()) == level**2
         for c in range(1, level + 1):
             if level % c == 0:
                 assert sum(F(gcd(c, j)**2 * r, j) for j, r in powers.items()) > 0
-        bound = level // 4
+        index = level * prod(F(p + 1, p) for p in PRIMES if level % p == 0)
+        bound = int(index / 6)
+        assert index == 6 * bound and bound == (8 if d == 1 else 16)
         series = [0, 1] + [0] * (bound - 1)
         for j, r in powers.items():
             for step in range(j, bound + 1, j):
@@ -267,6 +286,32 @@ def horner(coeff, r):
     return Interval(a, b)
 
 
+def rounding_checks():
+    # Compare signed endpoint operations with exact rational extrema.
+    units = (-2 * S - 1, -S // 3, -1, 0, 1, S // 7, S + 1)
+    spans = [Interval(x, y) for x in units for y in units if x <= y]
+    for x in spans:
+        for y in spans:
+            endpoints = [(a, b) for a in (x.lo, x.hi) for b in (y.lo, y.hi)]
+            products = [a * b for a, b in endpoints]
+            z = x * y
+            assert z.lo * S <= min(products) < (z.lo + 1) * S
+            assert (z.hi - 1) * S < max(products) <= z.hi * S
+            if y.lo > 0:
+                q = x / y
+                assert all(q.lo * b <= a * S <= q.hi * b for a, b in endpoints)
+        if x.lo >= 0:
+            y = x.sqrt()
+            assert y.lo**2 <= x.lo * S < (y.lo + 1)**2
+            assert (y.hi - 1)**2 <= x.hi * S < y.hi**2
+    r = Interval(S // 3, 2 * S // 3)
+    for terms in ((-1, 2), (1, -2), (3, -8, 4, -1)):
+        y = horner([a * S for a in terms], r)
+        for t in (F(r.lo, S), F(1, 2), F(r.hi, S)):
+            assert y.lo <= S * sum(a * t**j for j, a in enumerate(terms, 1)) <= y.hi
+    print("PASS A/B: signed interval extrema, square roots and sign-changing Horner sums")
+
+
 def critical_line(coeff, pi):
     base = exact(".11")
     mid = exact(5 * 192) / (base * base * (24 * 1024**2))
@@ -366,8 +411,8 @@ def bessel(c, pi, gamma):
 
     tf, tg = tail(5, 2), tail(7, ".72")
     assert tf.inside(0, "4e-15") and tg.inside(0, "1e-13")
-    assert f.widen(tf.hi).inside("-.070902511", "-.070902510")
-    assert g.widen(tg.hi).inside(".611296123", ".611296124")
+    assert f.widen(tf.hi).inside("-.07090251036527", "-.07090251036525")
+    assert g.widen(tg.hi).inside(".6112961230467", ".6112961230470")
     print("PASS B: 121 pairs, Bessel series and both infinite tails; both reflection signs excluded")
 
 
@@ -427,6 +472,7 @@ def character_products():
             residue = F(exponent, m) - 2 * shift
             assert exponent > 0 and residue == F(numerator, m)
             assert residue.denominator == m // gcd(numerator, m)
+    assert cases == 221
     print(f"PASS C: 69 denominators, {cases} order cases, bad factors and signed residues")
 
 
@@ -444,23 +490,27 @@ def power_sum(trace, p, k):
 def transfer_checks():
     # Square-spaced cardinal bounds, including evaluation between integers.
     for d in (1, 2, 10, 20, 50):
-        squares = [j * j for j in range(1, d + 1)]
+        squares = [j * j for j in range(1, d)]
+        size = d - 1
         for j, w in enumerate(cardinal(squares, 0), 1):
-            assert abs(w) == F(2 * factorial(d)**2, factorial(d - j) * factorial(d + j))
+            assert abs(w) == F(2 * factorial(size)**2, factorial(size - j) * factorial(size + j))
         for offset in (0, 1, F(1, 2)):
-            nodes = [4 * x + (i % 2) for i, x in enumerate(squares)]
-            weights = cardinal(nodes, offset)
-            assert max(map(abs, weights)) < 16
-            for k in range(d):
-                assert sum(w * p**k for p, w in zip(nodes, weights)) == offset**k
+            # Work in units h/4 and test both endpoints of the extra interval.
+            for first in (1, 2):
+                nodes = [first] + [4 * x + (i % 2) for i, x in enumerate(squares)]
+                weights = cardinal(nodes, offset)
+                assert abs(weights[0]) < 8 and sum(map(abs, weights)) <= 48
+                assert all(j * j * abs(w) <= 16 for j, w in enumerate(weights[1:], 1))
+                for k in range(d):
+                    assert sum(w * p**k for p, w in zip(nodes, weights)) == offset**k
     # A finite block with the prescribed d,h,M. This does not assume any
     # effective threshold in the prime number theorem in short intervals.
     n, h, d, count = 2**16, 2**12, 2, 16
     assert h**4 == n**3 and d**16 == n
     assert (100 * count)**3 <= n**2 < (100 * (count + 1))**3
     columns = []
-    for j in range(1, d + 1):
-        left = n + j * j * h
+    for j in range(d):
+        left = n + (j * j * h if j else h // 4)
         primes = [p for p in range(left, left + h // 4 + 1)
                   if all(p % q for q in PRIMES if q * q <= p)]
         assert len(primes) >= count and left + h // 4 < LIMIT**2
@@ -470,6 +520,7 @@ def transfer_checks():
         for p, w in zip(nodes, cardinal(nodes, n)):
             weights[p] = w / count
     assert len(weights) == count * d and max(map(abs, weights.values())) < F(16, count)
+    assert sum(map(abs, weights.values())) <= 48
     assert sum(weights.values()) == 1 and sum(p * w for p, w in weights.items()) == n
     # One atom at u=8 of mass 1/37, a_2=0. At each recipient test nearest
     # rounding, cancellation, the Weil inequality and the formal log series.
@@ -486,7 +537,7 @@ def transfer_checks():
         # -T U'/U has coefficient alpha^k+beta^k.
         seq = [0] + [power_sum(trace, p, k) for k in range(1, 13)]
         assert mul(seq, [1, -trace, p])[:13] == [0, trace, -2 * p] + [0] * 10
-    print("PASS D: square grids, exact moments through degree 49, transfer to 32 primes")
+    print("PASS D: augmented grids, weight bounds, moments through degree 49, transfer to 32 primes")
 
 
 def residues():
@@ -526,10 +577,11 @@ def residues():
 if __name__ == "__main__":
     coefficients, root = local_data()
     eta_checks(coefficients)
+    rounding_checks()
     pi_interval, gamma_interval = constants()
     critical_line(coefficients, pi_interval)
     bessel(root, pi_interval, gamma_interval)
     character_products()
     transfer_checks()
     residues()
-    print("PASS v2.0.0: all finite certificates (integer and rational arithmetic)")
+    print("PASS v2.0.1: all finite certificates (integer and rational arithmetic)")

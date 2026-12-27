@@ -1,6 +1,6 @@
 {
   "title": "Euler Products with Integral Weil Factors and Nonintegral Logarithmic Residues",
-  "version": "v2.0.0",
+  "version": "v2.0.1",
   "upload_type": "publication",
   "publication_type": "preprint",
   "creators": [
@@ -8,6 +8,6 @@
       "name": "omoriray"
     }
   ],
-  "description": "A rational abelian fourfold that is locally a square yields a certified half-integral logarithmic residue and a sharp logarithmic disk mean. Independent Mellin tests exclude both reflection signs. Character products realize every nonzero rational residue at one. Integral quadratic Weil factors prescribe Fourier coefficients as residues on a vertical lattice, including irrational residues and rational residues with unbounded denominators. Includes exact finite arithmetic and interval certificates.",
+  "description": "A rational abelian fourfold that is locally a square yields a certified half-integral logarithmic residue. Independent Mellin tests exclude both reflection signs. Character products realize every nonzero rational residue at one, with unbounded denominators in degree four. In both families the leading coefficient of the logarithmic disk mean is half the local degree. Integral quadratic Weil factors prescribe Fourier coefficients as residues on a vertical lattice with absolute convergence to the right of one. Includes exact finite arithmetic and interval certificates.",
   "license": "MIT"
 }

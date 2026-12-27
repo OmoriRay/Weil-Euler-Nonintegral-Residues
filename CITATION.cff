@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "Please cite the manuscript and accompanying verification code."
 title: "Euler Products with Integral Weil Factors and Nonintegral Logarithmic Residues"
-version: "v2.0.0"
+version: "v2.0.1"
 authors:
   - name: "omoriray"
 license: MIT
@@ -10,5 +10,5 @@ preferred-citation:
   title: "Euler Products with Integral Weil Factors and Nonintegral Logarithmic Residues"
   authors:
     - name: "omoriray"
-  version: "v2.0.0"
+  version: "v2.0.1"
   year: 2026

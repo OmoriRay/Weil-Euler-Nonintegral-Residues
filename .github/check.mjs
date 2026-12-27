@@ -5,6 +5,7 @@ import { resolve } from 'node:path';
 import { inflateSync } from 'node:zlib';
 
 const editions = ['main', 'tlms-submission'];
+const version = 'v2.0.1';
 const read = file => readFileSync(file, 'utf8');
 function asciiTree(dir) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -35,6 +36,7 @@ function run(command, args, cwd, log) {
   assert.equal(result.status, 0, command + ' failed, see ' + log);
   assert.doesNotMatch(output, /warning:|error:|(?:over|under)full \\[hv]box/i);
   unlinkSync(log);
+  return output;
 }
 
 // Tectonic 0.17 writes Flate streams and a single full cross-reference stream.
@@ -102,19 +104,27 @@ const source = read('paper/main.tex');
 assert.equal(read('paper/tlms-submission.tex'), source, 'Editions differ');
 assert.match(source, /% BEGIN_DISCLOSURE\s+\\paragraph\{Methodology and AI Assistance Disclosure\}[^%]+% END_DISCLOSURE/);
 assert(source.includes('\\author{omoriray}'));
-assert.deepEqual(JSON.parse(read('.zenodo.json')).creators, [{ name: 'omoriray' }]);
+const zenodo = JSON.parse(read('.zenodo.json'));
+assert.deepEqual(zenodo.creators, [{ name: 'omoriray' }]);
+assert.equal(zenodo.version, version);
+assert.deepEqual([...read('CITATION.cff').matchAll(/^[ \t]*version: "([^"]+)"/gm)].map(m => m[1]),
+  [version, version]);
+assert(source.includes('pdfsubject={Preprint ' + version + '}'));
+assert(source.includes('(' + version + ')}'));
+assert(read('README.md').includes('**Preprint ' + version + '**'));
 const keys = pattern => [...source.matchAll(pattern)].map(m => m[1]);
 const labels = keys(/\\(?:label|bibitem)\{([^}]+)\}/g);
 assert.equal(labels.length, new Set(labels).size);
 for (const key of keys(/\\(?:ref|eqref|pageref|cite)(?:\[[^\]]*\])?\{([^}]+)\}/g)) {
   for (const item of key.split(',')) assert(labels.includes(item.trim()), key);
 }
-run('python', ['-B', '-X', 'utf8', 'scripts/verify_certificates.py'], '.', '.github/python.log');
+const result = run('python', ['-I', '-B', 'scripts/verify_certificates.py'], '.', '.github/python.log');
+assert(result.includes('PASS ' + version + ': all finite certificates'));
 const counts = editions.map(name => {
   run('tectonic', ['--color', 'never', '--keep-logs', name + '.tex'], 'paper', '.github/build.log');
   const log = 'paper/' + name + '.log';
   const tex = read(log);
-  assert.doesNotMatch(tex, /^!|(?:over|under)full \\[hv]box|warning:|undefined (?:references|citations)|multiply defined/im);
+  assert.doesNotMatch(tex, /^!|(?:over|under)full \\[hv]box|(?:warning|error):|missing character:|undefined (?:references|citations)|multiply defined/im);
   const pages = Number(/Output written on .*?\.xdv \((\d+) pages?[,)]/.exec(tex)[1]);
   assert(pages > 0);
   asciiPdf('paper/' + name + '.pdf', pages);
@@ -124,4 +134,4 @@ const counts = editions.map(name => {
 });
 assert.equal(counts[0], counts[1]);
 asciiTree('.');
-console.log('PASS ASCII, references, identical editions and page counts');
+console.log('PASS ' + version + ' metadata, ASCII, references, identical editions and page counts');

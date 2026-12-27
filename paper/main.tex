@@ -2,11 +2,11 @@
 \setlength{\textwidth}{450pt}
 \setlength{\oddsidemargin}{10pt}
 \setlength{\evensidemargin}{10pt}
-\setlength{\textheight}{640pt}
-\addtolength{\topmargin}{-36pt}
+\setlength{\textheight}{668pt}
+\addtolength{\topmargin}{-50pt}
 \usepackage{amsmath,amssymb,amsthm,booktabs}
 \usepackage[hypertexnames=false]{hyperref}
-\hypersetup{hidelinks,pdfauthor={omoriray},pdfsubject={Preprint v2.0.0},
+\hypersetup{hidelinks,pdfauthor={omoriray},pdfsubject={Preprint v2.0.1},
 pdftitle={Euler Products with Integral Weil Factors and Nonintegral Logarithmic Residues}}
 \newcommand{\Q}{\mathbb Q}
 \newcommand{\Z}{\mathbb Z}
@@ -19,7 +19,7 @@ pdftitle={Euler Products with Integral Weil Factors and Nonintegral Logarithmic 
 \newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
 \title[Euler products and nonintegral residues]{Euler Products with Integral Weil Factors and\\ Nonintegral Logarithmic Residues}
 \author{omoriray}
-\date{December 28, 2026 (v2.0.0)}
+\date{December 28, 2026 (v2.0.1)}
 \begin{document}
 \subjclass[2020]{Primary 11M41. Secondary 11G05, 11G10, 30D35}
 \keywords{Euler products, Weil restriction, logarithmic derivatives, simple zeros,
@@ -30,14 +30,16 @@ has a single-valued meromorphic continuation. A rational abelian
 fourfold is isomorphic to a square over every completion of $\Q$.
 Its $L$-function has a certified simple zero on the critical line
 between heights $1.36$ and $1.37$. The logarithmic derivative of its
-square root has residue $1/2$ there and absolute disk mean of order
-$\log R$. Without locating zeros, two Mellin tests together exclude
+square root has residue $1/2$ there and absolute disk mean
+$2\log R+O(1)$. Without locating zeros, two Mellin tests together exclude
 a global meromorphic square root. Using Dirichlet characters we realize every nonzero
-rational residue at one with the same logarithmic upper bound.
+rational residue at one with logarithmic disk mean.
 Even in degree four the residue denominators are unbounded across
 this family. With integral quadratic Weil factors we prescribe the Fourier
 coefficients of any finite real signed measure on the circle as
-residues on a vertical lattice. The resulting
+residues on a vertical lattice. For any fixed $\varepsilon>0$ we
+can take traces $O(p^\varepsilon)$ and obtain absolute convergence
+on $\Re s>1$. The resulting
 logarithmic derivatives have Nevanlinna characteristic $O(R\log R)$
 and absolute disk means growing faster than every power of $R$.
 A single-prime rigidity result explains the role of varying the primes.
@@ -117,7 +119,7 @@ of $F$ at almost all primes. The central orders in increasing order
 of $d$ are $0,0,1,1$. There is exactly one $t_0\in(1.36,1.37)$
 with $G(1+it_0)=0$. This zero is simple and belongs to $E_{14}$
 alone. Thus $Q_F$ has residue $1/2$ there and
-$\mean_R(Q_F)\asymp\log R$ as $R\to\infty$, although $F$ has no
+$\mean_R(Q_F)=2\log R+O(1)$ as $R\to\infty$, although $F$ has no
 single-valued meromorphic continuation to the plane.
 \end{theorem}
 
@@ -156,11 +158,12 @@ $B^2\sim_\Q X$ by Faltings \cite{Fal}. This contradicts multiplicity
 one in the semisimple isogeny category.
 
 \subsection{Local data and completion}
-At $2$ use $E_1$ and the quotient of $y^2=x^3+x$ by $(0,0)$,
-which is $y^2=x^3-4x$ by the standard two-isogeny formula. For
-the two source equations translating the singular point $(1,0)$
-to the origin gives constant terms $0,2$ and linear terms $2,4$,
-respectively. The discriminant valuations are six, so both are
+At $2$ use $E_1$ and $y^2=x^3+x$, whose quotient by $(0,0)$ is
+$E_2$ by the two-isogeny formula. In these two source equations
+substitute $(x+1,y+x)$ for $(x,y)$. The singular point moves to
+the origin with double tangent $y=0$ and the Weierstrass coefficients
+are $(2,2,0,2,0)$ and $(2,2,0,4,2)$.
+The discriminant valuations are six, so both are
 minimal. Tate's algorithm gives III and II respectively (in the first
 case $v_2(b_8)=2$). Ogg's formula gives conductor exponents five
 and six. Isogeny preserves the conductor and the local factors.
@@ -169,15 +172,23 @@ weight-two forms are, with $\eta_j=\eta(jz)$,
 \[
  \eta_4^2\eta_8^2,\qquad \eta_8^8/(\eta_4^2\eta_{16}^2).
 \]
-Indeed the eta quotient criterion gives trivial character and cusp
-forms at levels $32,64$. For the second, positivity of cusp orders
+For $N=32,64$ respectively the exponents $r_j$ satisfy
+\[
+ \sum r_j=4,\quad \sum jr_j=\sum (N/j)r_j=24,\quad
+ \prod j^{r_j}=N^2,\quad r_{N/j}=r_j\quad(j\mid N).
+\]
+The eta quotient criterion and cusp formula
+\cite[Theorems 1.64--1.65]{Ono} give weight two and trivial character.
+The first form vanishes at all cusps. For the second, positivity of cusp orders
 reduces to $4(c,8)^2>(2(c,4)^2+(c,16)^2/2)$ for $c\mid64$
-where parentheses denote gcd. Through the Sturm bounds $8,16$ the
+where parentheses denote gcd. The weight-two Sturm bound is
+$[\mathrm{SL}_2(\Z):\Gamma_0(N)]/6=N/4$. Through $8,16$ the
 expansions in $q=e^{2\pi iz}$ are $q-2q^5$ and
 $q+2q^5-3q^9-6q^{13}$, by multiplication and point counts.
 Modularity and Sturm's theorem identify the forms. The transformation
-$\eta(-1/z)=\sqrt{-iz}\eta(z)$ gives Fricke eigenvalue $-1$ for
-both, hence sign $+1$.
+$\eta(-1/z)=\sqrt{-iz}\eta(z)$ gives
+$f(-1/(Nz))=(-iz)^2\prod (N/j)^{r_j/2}f(z)=-Nz^2 f(z)$
+for each form $f$, hence Fricke eigenvalue $-1$ and sign $+1$.
 
 Twisting each by the coprime fundamental discriminant $-7$ multiplies
 the conductor by $49$ and the sign by $\chi_{-7}(-N_d)=-1$
@@ -295,20 +306,40 @@ Each term
 costs at most $8/R+1/R$ in the mean, by translating into a disk
 of radius $4R$ for the first kernel. Summing proves \eqref{eq:area}.
 
+We record a refinement for any fixed linear combination $Q$ of such
+logarithmic derivatives. A subset of the disk of area $O(R)$ contributes
+$O(R^{-1/2}\log R)$ to $\mean_R(Q)$. Indeed the integral of
+$|s-\rho|^{-1}$ over it is $O(\sqrt R)$ by splitting at distance
+$\sqrt R$ from $\rho$. This includes any kernel at zero. The remaining
+terms total $O(\log R)$ uniformly. Suppose $Q$ is bounded on
+$\Re s\ge2$ and, for some $D>0$,
+\[
+ Q(s)=-D\log|s|+O(1)\qquad(\Re s\le-2,\ |\Im s|\ge1).
+\]
+Discarding the two fixed-width strips and integrating $\log|s|$
+over the left half-disk gives
+\begin{equation}\label{eq:sharp}
+ \mean_R(Q)=\tfrac D2\log R+O(1).
+\end{equation}
+Indeed the radial integral of $r\log r$ from zero to $R$ is
+$\tfrac12 R^2\log R-\tfrac14 R^2$, and the strips cost
+$O(R\log R)$ in the unnormalized integral of $\bigl|\log|s|\bigr|$.
+
 The split integral gives $\log^+ M_{\Lambda_d}(R)=O(R\log R)$
 by comparison with a gamma integral. The product expansion for
 $1/\Gamma$ gives the same bound, which therefore holds for $G$.
-Apply \eqref{eq:area} to $G$. To see sharpness, restrict to
-$-R/2\le\Re s\le-R/4$ and $R/4\le\Im s\le R/2$.
-Logarithmic differentiation of the functional equation gives
+The Euler series gives $Q_F=O(1)$ on $\Re s\ge2$. In the left
+region above, logarithmic differentiation gives
 \[
  \frac{L'(E_d,s)}{L(E_d,s)}
  =2\log q_d-\psi(s)-\psi(2-s)-\frac{L'(E_d,2-s)}{L(E_d,2-s)}
- =-2\log R+O(1)
+ =-2\log|s|+O(1)
 \]
-uniformly by Stirling's formula for $\psi=\Gamma'/\Gamma$ and
-absolute convergence on the right. Thus $Q_F=-4\log R+O(1)$
-on a fixed fraction of the disk, completing Theorem~\ref{thm:A}.
+uniformly. Use $\psi(s)=\psi(1-s)-\pi\cot(\pi s)$ for
+$\psi=\Gamma'/\Gamma$, boundedness of the cotangent for $|\Im s|\ge1$,
+Stirling's formula on the right and absolute convergence there.
+Now \eqref{eq:sharp} with $Q_F=G'/(2G)$ and $D=4$ proves
+Theorem~\ref{thm:A}.
 
 \section{A second obstruction by Mellin inversion}
 Let $N=(\prod N_d)^{1/2}=100352$, $C=4\pi/N^{1/4}$ and write
@@ -316,8 +347,10 @@ $F(s)=\sum c_nn^{-s}$. Put $\phi(y)=\sum c_nK_0(C\sqrt{ny})$.
 \begin{theorem}\label{thm:B}
 With $\Phi(y)=y\phi(y)$ we have
 \[
- -0.070902511<\phi(1)<-0.070902510,\qquad
-  0.611296123<\Phi'(1)<0.611296124.
+ \begin{aligned}
+ -0.07090251036527&<\phi(1)<-0.07090251036525,\\
+  0.6112961230467&<\Phi'(1)<0.6112961230470.
+ \end{aligned}
 \]
 Consequently the completed product has no entire square root.
 \end{theorem}
@@ -344,6 +377,7 @@ exponentially at both ends by Fricke and the Fourier expansion, so
 repeated integration by parts is uniform. This gives the same decay
 for the root. Using
 $\int_0^\infty x^{2s-1}K_0(x)\,dx=2^{2s-2}\Gamma(s)^2$
+\cite[10.43.19]{DLMF}
 and absolute convergence for $\Re s>3/2$ gives
 \[
  \int_0^\infty 2\phi(y)y^{s-1}\,dy=\Lambda(s).
@@ -437,13 +471,13 @@ $F_m^m$ extends meromorphically to the plane with a simple zero at
 one. The logarithmic derivative $Q_{F_m}$ has only simple poles,
 with residues in $m^{-1}\Z$ and residue $1/m$ at one. It satisfies
 \[
- \mean_R(Q_{F_m})=O(\log R),\qquad T(R,Q_{F_m})=O(R\log R).
+ \mean_R(Q_{F_m})=r\log R+O_m(1),\qquad T(R,Q_{F_m})=O_m(R\log R).
 \]
 Taking $m=2^j$ for $j\ge1$ gives unbounded residue denominators
 in fixed degree four. More generally, for each nonzero rational
 number there is a product with reciprocal Weil denominators of
-constant degree and the same two growth bounds whose logarithmic
-derivative has that residue at one.
+constant degree $D$ whose logarithmic derivative has that residue
+at one, disk mean $\tfrac D2\log R+O(1)$ and characteristic $O(R\log R)$.
 \end{theorem}
 
 \subsection{A product over characters}
@@ -452,8 +486,9 @@ Write $m=\prod_{\ell\mid m}\ell^{e_\ell}$ and form
  A=\prod_{\ell\mid m}(\Z/\ell\Z)^{e_\ell+1}.
 \]
 The order of $A$ is $mr$ and its exponent is $r$. For each cyclic
-coordinate choose a distinct prime $q\equiv1\bmod\ell$ by Dirichlet's
-theorem and project the cyclic unit group modulo $q$ onto that
+coordinate in order of increasing $\ell$ choose the least unused
+prime $q\equiv1\bmod\ell$ by Dirichlet's theorem and project the
+cyclic unit group modulo $q$ onto that
 coordinate. With $M$ the product of the chosen primes this gives a
 surjection $(\Z/M\Z)^\times\to A$ by the Chinese remainder theorem.
 Use the trivial group and $M=1$ for $m=1$. View every character of
@@ -516,7 +551,20 @@ decay. Multiplication by $(z-1)/\Gamma(z)$ cancels the poles
 \cite[Section 25.15]{DLMF}, and the maximum principle gives the
 bound. Affine substitution preserves it. Applying \eqref{eq:area}
 to these entire functions, the linear pole factors and the finite
-exponential factors proves both claims for $Q_{F_m}$.
+exponential factors proves the upper bounds for $Q_{F_m}$.
+
+For the leading term, on $\Re s\le-2$, $|\Im s|\ge1$, we have
+\[
+ \frac{L'}{L}(w,\chi)=-\log|s|+O_M(1)\qquad(w=z,2z).
+\]
+Indeed the primitive functional equation \cite[25.15.5]{DLMF}
+(the zeta equation for conductor one) contributes $-\psi(1-w)$,
+a bounded logarithmic derivative of a sine or cosine and a constant.
+The reflected series converges absolutely, and the omitted Euler
+factors and the correction at $p\mid M$ have bounded logarithmic
+derivatives there. Thus each character contributes
+$(-4+2)\log|s|+O_M(1)$ to $W_m'/W_m$. Dividing by $m$ gives
+$D=2r$ in \eqref{eq:sharp}, since $Q_{F_m}$ is bounded on $\Re s\ge2$.
 
 Finally, for $a\in\Z\setminus\{0\}$ choose an integer $b\ge0$
 with $k=a+2bm>0$. Then
@@ -526,7 +574,9 @@ with $k=a+2bm>0$. Then
 has residue $k/m-2b=a/m$ in its logarithmic derivative at one.
 The additional denominator $(1-pT^2)^{2b}$ is reciprocal since the
 exponent is even. The total degree is $2rk+4b$ at every prime.
-The same estimates apply, and for $a/m$ in lowest terms the least
+The zeta power contributes $-4b\log|s|+O_b(1)$ on the left,
+so \eqref{eq:sharp} applies with this total degree.
+For $a/m$ in lowest terms the least
 meromorphic power is again $m$. This proves Theorem~\ref{thm:C}.
 
 \section{Prescribing residues on a vertical lattice}
@@ -537,7 +587,7 @@ The object continued here is the logarithmic derivative. Its residues
 may give nontrivial monodromy for the original Euler product.
 
 \begin{theorem}\label{thm:D}
-Fix $b>0$ and a finite real signed measure $\mu$ on
+Fix $b,\varepsilon>0$ and a finite real signed measure $\mu$ on
 $\mathbb R/\Z$, represented on $[0,1)$. Put
 \[
  s_k=1+\frac{2\pi i k}{b},\qquad
@@ -545,11 +595,12 @@ $\mathbb R/\Z$, represented on $[0,1)$. Put
  \quad(k\in\Z).
 \]
 There are integers $a_p$ with $|a_p|\le2\sqrt p$ and
-$a_p=O(p^{1/3})$ such that
+$a_p=O(p^\varepsilon)$ such that
 \[
  L(s)=\prod_p(1-a_pp^{-s}+p^{1-2s})^{-1}
 \]
-has a logarithmic derivative $Q_L$ meromorphic on $\C$.
+converges absolutely for $\Re s>1$ and has a logarithmic derivative
+$Q_L$ meromorphic on $\C$.
 Its only poles are the $s_k$ with $r_k\ne0$, each simple of residue
 $r_k$. Moreover
 \[
@@ -560,7 +611,8 @@ $r_k$. Moreover
 \end{theorem}
 
 \subsection{A target integral}
-Extend $\mu$ by unit translates to a measure $\nu$ on $[0,\infty)$,
+Extend $\mu$ by unit translates to a locally finite signed measure
+$\nu$ on $[0,\infty)$,
 using half-open periods to count each endpoint atom once. For
 $\Re s>1$ define
 \[
@@ -577,76 +629,90 @@ Thus $P$ has precisely the required principal parts, including
 removability at sites with zero coefficient.
 
 Under $x=e^{bu}$ push the measure $-e^{bu}d\nu(u)/u$ on $[1,\infty)$
-forward to a real signed measure $\lambda$ on $[1,\infty)$.
+forward to a locally finite signed measure $\lambda$ on $[1,\infty)$.
 Then $J(s)=\int x^{-s}\,d\lambda(x)$ and
 \[
  |\lambda|([X,2X])\ll_{b,\mu} X\qquad(X\ge1),
 \]
 since the preimage has length at most $(\log2)/b$. We will arrange
-that $H=J-\log L$, initially defined on $\Re s>3/2$ with logarithm
+that $H=J-\log L$, initially defined on $\Re s>1$ with logarithm
 tending to zero at positive infinity, extends to an entire function.
 The continuous part of $\lambda$ must be interpolated at its actual
 locations, even within one unit interval.
 
 \subsection{Quadratically spaced prime grids}
+It suffices to treat $0<\varepsilon\le1/3$. Fix $0<\eta<\varepsilon/4$.
 For a sufficiently large integer $n$ set
 \[
- h=n^{3/4},\qquad d=\lfloor n^{1/16}\rfloor,\qquad
- M=\lfloor n^{2/3}/100\rfloor .
+ h=n^{1-4\eta},\qquad d=\lfloor n^\eta\rfloor,\qquad
+ M=\lfloor n^{1-\varepsilon}/100\rfloor .
 \]
-For $1\le j\le d$ use the disjoint intervals
+Use the disjoint intervals
 \[
- [n+j^2h,\ n+(j^2+1/4)h].
+ [n+h/4,n+h/2],\qquad
+ [n+j^2h,\ n+(j^2+1/4)h]\quad(1\le j<d).
 \]
-Their left endpoints $X$ lie in $[n,n+n^{7/8}]$. For large $n$
-the length $h/4$ exceeds $X^{2/3}$. Since $2/3>7/12$, Huxley's
-prime number theorem in short intervals \cite{Hux} gives
-$(1+o(1))h/(4\log n)$ primes per interval, uniformly in $j$.
-This exceeds $M$. For $1\le i\le M$, take the $i$-th smallest
+Their left endpoints $X$ lie in $[n,n+n^{1-2\eta}]$.
+Since $h/4>X^{2/3}$ eventually and $2/3>7/12$, the prime number
+theorem in short intervals from Huxley's density estimate
+\cite{Hux} gives $\gg h/\log n$ primes
+per interval, uniformly. Indeed one can pack $\gg h/n^{2/3}$
+disjoint intervals of length $Y^{2/3}$ starting at $Y\asymp n$
+inside each. This supplies at least $M$ primes since $4\eta<\varepsilon$.
+For $1\le i\le M$, take the $i$-th smallest
 prime in each interval to form grid $i$. The grids for a fixed
 $n$ are disjoint.
 
-On one such grid write $q_j$ for the prime in interval $j$,
+On one such grid index the first interval by zero. Write $q_j$
+for the prime in interval $j$,
 $y_j=(q_j-n)/h$ and $t=(x-n)/h$ for $n\le x<n+1$.
-Then $y_j\in[j^2,j^2+1/4]$ and $0\le t\le1$.
-The unperturbed cardinal weights have the exact bound
+Then $1/4\le y_0\le1/2$, $y_j\in[j^2,j^2+1/4]$ for $j\ge1$,
+and $0\le t\le1/4$. First omit $y_0$ and put $l=d-1$.
+For $1\le j\le l$ the unperturbed cardinal weights satisfy
 \[
- \prod_{k\ne j}\frac{k^2}{|k^2-j^2|}
- =\frac{2(d!)^2}{(d-j)!(d+j)!}\le2,
+ \prod_{\substack{1\le k\le l\\ k\ne j}}\frac{k^2}{|k^2-j^2|}
+ =\frac{2(l!)^2}{(l-j)!(l+j)!}\le2,
 \]
 by factoring the differences of squares. For the actual cardinal
-polynomials $L_j$ the numerator factors grow by at most
+polynomials on these $l$ nodes the numerator factors grow by at most
 $1+1/(4k^2)$ and the denominator factors shrink by at most a
 fraction $1/(4|k^2-j^2|)$. Using $-\log(1-u)\le4u/3$ for
 $0\le u\le1/4$ gives
 \[
- |L_j(t)|=\prod_{k\ne j}\frac{|y_k-t|}{|y_k-y_j|}
+ \prod_{k\ne j}\frac{|y_k-t|}{|y_k-y_j|}
  \le 2\exp\left(\frac14\sum_{k\ne j}\frac1{k^2}
        +\frac13\sum_{k\ne j}\frac1{|k^2-j^2|}\right)<16.
 \]
 Indeed $|k^2-j^2|\ge(k-j)^2$ and $\sum_{k\ge1}k^{-2}<2$.
+Restoring $y_0$ makes these bounds summable. The full cardinal
+polynomials satisfy
+\[
+ |L_j(t)|\le16\frac{1/2}{j^2-1/2}\le\frac{16}{j^2}\quad(j\ge1),
+ \qquad |L_0(t)|\le\prod_{k=1}^l(1+1/k^2)<e^2.
+\]
+For the last estimate use $(y_0-t)/(y_k-y_0)\le1/k^2$.
 
 Give $q_j$ weight $w_{n,q_j}(x)=L_j(t)/M$ on its grid and
 all unused primes weight zero. These weights reproduce evaluation
 at $x$ for polynomials of degree less than $d$. Uniformly in $x$,
 \begin{equation}\label{eq:weights}
- \max_p|w_{n,p}(x)|\le16/M\ll n^{-2/3},\qquad
- \sum_p|w_{n,p}(x)|\le16d.
+ \max_p|w_{n,p}(x)|\le16/M\ll n^{-1+\varepsilon},\qquad
+ \sum_p|w_{n,p}(x)|\le48.
 \end{equation}
 Write $D_{n,x}(s)=x^{-s}-\sum_p w_{n,p}(x)p^{-s}$.
 On a single grid the error is
 \[
  \frac{1}{2\pi i}\int_{|z-n|=n/2}
- \frac{z^{-s}}{z-x}\prod_{j=1}^d\frac{x-q_j}{z-q_j}\,dz
+ \frac{z^{-s}}{z-x}\prod_{j=0}^{d-1}\frac{x-q_j}{z-q_j}\,dz
 \]
 by residues, with the principal logarithm. Both denominator
 distances are at least $n/4$ eventually, while
-$|x-q_j|\le2n^{7/8}$. Averaging gives, for $|s|\le R$,
+$|x-q_j|\le2n^{1-2\eta}$. Averaging gives, for $|s|\le R$,
 \begin{equation}\label{eq:contour}
- |D_{n,x}(s)|\le2e^{R(\log n+3)}(8n^{-1/8})^d
- \le2\exp\{R(\log n+3)-c n^{1/16}\log n\}
+ |D_{n,x}(s)|\le2e^{R(\log n+3)}(8n^{-2\eta})^d
+ \le2\exp\{R(\log n+3)-c n^\eta\log n\}
 \end{equation}
-with $c=1/32$ for all sufficiently large $n$.
+with $c=\eta/2$, since eventually $8\le n^\eta$ and $d\ge n^\eta/2$.
 
 \subsection{Rounding and transfer}
 Write $\lambda_n$ for the restriction of $\lambda$ to $[n,n+1)$
@@ -683,16 +749,25 @@ $\lambda$ gives
 for processed intervals, where the norm is total variation.
 The constant is independent of the threshold. A transfer from $m$
 to $p$ requires $m<p\le2m$, so \eqref{eq:weights} gives
-$|I_p|\ll p^{-2/3}p=p^{1/3}$. Choose $n_0$ large enough that this
+$|I_p|\ll p^{-1+\varepsilon}p=p^\varepsilon$. Choose $n_0$ large enough that this
 bound plus $1/2$ is below $2\sqrt p$ for every $p\ge n_0$ and that
 the grid estimates hold throughout. This closes the induction.
 All local denominators are reciprocal Weil polynomials.
 
 \subsection{Continuation and characteristic}
-On $\sigma=\Re s>3/2$ the Euler logarithm converges absolutely
-by the Weil bound. Also
-$\sum_{n\ge n_0}\|E_n\|n^{-\sigma}(1+16n^{1/16})<\infty$
-by dyadic summation. Thus we can expand and regroup
+The second bound in \eqref{eq:weights} gives
+\[
+ \sum_{p\le X}|a_p|\le X/2+\sum_{n_0\le p\le X}|I_p|
+ \le X/2+48\sum_{n_0\le m\le X}\|E_m\|\ll X.
+\]
+Including proper prime powers gives $\sum_{n\le X}|\ell_n|\ll X$.
+Thus for $\sigma=\Re s>1$ the Euler logarithm converges absolutely
+by dyadic summation, as do the product and its Dirichlet series by
+exponentiation. This series has abscissa of absolute convergence
+exactly one, since its coefficient at $p^2$ is $a_p^2-p\sim-p$.
+Since transfers go to larger primes,
+their absolute sum with weights $p^{-\sigma}$ is at most
+$48\sum_{n\ge n_0}\|E_n\|n^{-\sigma}<\infty$. We can regroup
 \[
  H(s)=\sum_{1\le n<n_0}\left(\int x^{-s}\,d\lambda_n(x)-\ell_n n^{-s}\right)
        +\sum_{n\ge n_0}\int D_{n,x}(s)\,dE_n(x).
@@ -703,9 +778,9 @@ so $H=J-\log L$ there. Each integral is entire and
 More precisely, using $\|E_n\|\ll n$ and extracting $n^{-2}e^{3R}$
 leaves, up to a constant factor, the exponential of
 \[
- (R+3-cn^{1/16})\log n.
+ (R+3-cn^\eta)\log n.
 \]
-This is nonpositive for $n\ge((R+3)/c)^{16}$ and
+This is nonpositive for $n\ge((R+3)/c)^{1/\eta}$ and
 $O(R\log R)$ in absolute value below that cutoff for $R\ge2$.
 The finite initial sum is of exponential type. Thus
 $\log^+ M_H(R)=O(R\log R)$, also for $H'$ by Cauchy's estimate.
@@ -727,7 +802,7 @@ $\mean_R(P)=O(1)$.
 We show that the entire function $V$ cannot be a polynomial. As
 $\sigma\to+\infty$, $Q_L(\sigma)\to0$ and
 $P(\sigma)\to b\mu(\{0\})$ by dominated convergence, so a polynomial
-$V$ would be this constant. In that case for $\Re s>3/2$ we get
+$V$ would be this constant. In that case for $\Re s>1$ we get
 \[
  b\int_{(0,\infty)} e^{-b(s-1)u}\,d\nu(u)
  =Q_L(s)=-\sum_{p,k\ge1}(\log p)(\alpha_p^k+\beta_p^k)p^{-ks},
@@ -786,23 +861,25 @@ absolute disk mean $O(1)$ by the same strip estimate as for $P$
 in Theorem~\ref{thm:D}. These estimates concern the logarithmic
 derivative. The germ itself branches.
 
-The next contrast lemma combines Hankel rationality with the
-rational Gauss congruence criterion of Minton \cite{Min}, stated
-also in Delaygue and Rivoal \cite[Theorem A]{DR}. We include the
-argument to clarify the role of a single variable and make no
-priority claim for this implication.
+We give the argument combining Hankel rationality with Minton's
+Gauss congruence criterion \cite{Min}, also stated in Delaygue and
+Rivoal \cite[Theorem A]{DR}. We make no priority claim here.
 
 \begin{prop}\label{prop:E}
-Let $f\in1+T\Z[[T]]$ have positive radius and let $g=Tf'/f$
-extend meromorphically to $\C$ with only simple poles. Then
+Let $f\in1+T\Z[[T]]$ have positive radius of convergence. If
+$g=Tf'/f$ extends meromorphically to $|T|<R$ for some $R>1$,
+then $g$ is rational with only simple poles and
 $f^M=A/B$ for some integer $M\ge1$ and $A,B\in\Z[T]$ with
 $A(0)=B(0)=1$.
 \end{prop}
 \begin{proof}
 Write $g=\sum u_nT^n$ with $u_n\in\Z$. Choose a pole-free circle
-of radius $r>1$ and subtract the principal parts inside. Their
-coefficient sequence $v_n$ is a sum of $h$ exponentials, where
-$h$ counts enclosed poles. Thus $|v_n|\le C D^n$ for some $D\ge1$
+of radius $1<r<R$ and subtract the principal parts inside. A pole
+of order $e$ at $1/\lambda$ contributes $P(n)\lambda^n$ to their
+coefficient sequence $v_n$, with $\deg P<e$ by binomial expansion.
+Its shifts span a space of dimension at most $e$. Thus the shifts
+of $v$ have rank at most the total pole multiplicity $h$ inside.
+We have $|v_n|\le C D^n$ for some $D\ge1$
 and $|u_n-v_n|\le Cr^{-n}$ by Cauchy. In the leading Hankel
 determinant $(u_{i+j})_{0\le i,j<N}$ expand by columns. More than
 $h$ principal-part columns give zero by rank. Such a column has norm
@@ -826,32 +903,30 @@ Matching successive coefficients gives the formal factorization
 $f=\prod_{n\ge1}(1-T^n)^{-a_n}$ with $a_n\in\Z$. Consequently
 $u_m=\sum_{n\mid m}na_n$ and $u_{\ell m}\equiv u_m\bmod\ell$
 for every prime $\ell$ and $m\ge1$.
-Write over a finite Galois splitting field
+Over a finite Galois splitting field, partial fractions give
+$u_n=\sum_i P_i(n)\lambda_i^n$ for large $n$, with distinct nonzero
+$\lambda_i$. Put $b_i=P_i(0)$. Fix any
+Galois element $\sigma$ and any $m\ge1$. By Chebotarev there are
+infinitely many prime ideals $\mathfrak l$ with arithmetic Frobenius
+$\sigma$ (conjugate the ideal if needed). Omit finitely many so all
+data are integral there and $\ell m$ is sufficiently large,
+where $\ell$ is the rational prime below $\mathfrak l$. Then
 \[
- g=P_0(T)+\sum_{i=1}^h b_i\frac{\lambda_iT}{1-\lambda_iT},
+ u_m\equiv u_{\ell m}
+ =\sum_i P_i(\ell m)\lambda_i^{\ell m}
+ \equiv\sum_i b_i\sigma(\lambda_i)^m\pmod{\mathfrak l}.
 \]
-now counting all poles, with distinct nonzero $\lambda_i$ and
-$P_0(0)=0$. Exclude finitely many primes to ensure unramifiedness,
-integrality of all data and invertibility of the $\lambda_i$ and
-their differences at every prime ideal $\mathfrak l$ above $\ell$.
-Let $\sigma$ be arithmetic Frobenius there, permuting the pairs.
-For $m>\deg P_0$ (take degree $-1$ for zero), reduction gives
+A nonzero algebraic number has only finitely many prime divisors,
+so $u_m=\sum_i b_i\sigma(\lambda_i)^m$ exactly for every $m\ge1$.
+Taking $\sigma=1$ and using $u_0=0$ gives
 \[
- \sum_i b_i\lambda_i^m\equiv
- \sum_i b_i\sigma(\lambda_i)^m
- =\sum_i\sigma^{-1}(b_i)\lambda_i^m\pmod{\mathfrak l}.
+ g=\sum_i b_i\frac{\lambda_iT}{1-\lambda_iT}.
 \]
-Using $h$ consecutive positive $m$ and the invertible Vandermonde
-matrix yields $\sigma(b_i)\equiv b_i^\ell\equiv b_i\bmod\mathfrak l$.
-Every Galois element occurs for infinitely many such prime ideals by
-Chebotarev (choose a conjugate ideal as necessary). A nonzero
-algebraic number has only finitely many prime divisors, hence all
-$b_i$ are rational.
-
-For any fixed $m\ge1$ take $\ell m>\deg P_0$. The same congruence
-for the exponential sum alone now holds by rationality and Frobenius.
-Subtracting shows $[T^m]P_0\equiv0$ at infinitely many ideals, so
-$P_0=0$. Take $M$ the least common multiple of the positive
+This excludes higher poles and any extra polynomial term.
+Applying $\sigma$ to the identity for $\sigma=1$ and comparing
+with the general identity gives $\sigma(b_i)=b_i$ by the Vandermonde
+determinant on the distinct nonzero $\sigma(\lambda_i)$. Hence
+$b_i\in\Q$. Take $M$ the least common multiple of the positive
 denominators of the $b_i$, or one for an empty list. Integration
 at zero gives
 \[
@@ -869,55 +944,56 @@ Its denominator $\det(I-TS)$ and adjugate numerator are integral,
 both with constant one.
 \end{proof}
 
+The radius threshold is sharp. The product
+$f=\prod_{n\ge1}(1-T^n)^{-1}$ is holomorphic and zero-free for
+$|T|<1$. On $0<T<1$ its first $k$ factors give
+$f(T)\ge (1-T)^{-k}/k!$ for every $k$, ruling out rationality
+of every positive integer power.
+
 \section{Scope of the obstruction}
-The table compares representative residues of logarithmic derivatives.
-The degrees refer to local Weil denominators at good primes.
+Degrees below refer to local Weil denominators at good primes.
 \[
 \begin{array}{llll}
 \toprule
 \text{construction}&\text{local data}&\text{residue}&\mean_R\\ \midrule
-\text{fourfold root}&\text{degree }4&1/2&\asymp\log R\\
-F_m&\text{degree }2\operatorname{rad}(m)&1/m&O(\log R)\\
+\text{fourfold root}&\text{degree }4&1/2&2\log R+O(1)\\
+F_m&\text{degree }2r,\ r=\operatorname{rad}(m)&1/m&r\log R+O_m(1)\\
 \text{lattice}&\text{degree }2&\widehat\mu(k)\ne0&
  \text{superpolynomial}\\
 \text{Catalan}&\text{one integral series}&1/2&O(1)\\
 \bottomrule
 \end{array}
 \]
-The fourfold realizes the square globally and is a square locally
-even up to isomorphism. Faltings excludes a global abelian variety
-realizing the root. For the products $F_{2^j}$ the local degree is always four
-for $j\ge1$. A logarithmic mean bound with a product-dependent
-constant therefore gives no uniform residue denominator across that
-family. In degree two, a characteristic bound of $O(R\log R)$ allows
-irrational residues. A separate example has rational residues with
-no common denominator within a single product. The construction in Theorem~\ref{thm:D}
-does not settle rationality under a linear absolute mean bound.
-No global arithmetic realization is assumed for its assigned traces.
+The $F_{2^j}$ for $j\ge1$ have unbounded residue denominators at
+fixed degree four and the same leading term $2\log R$, with
+product-dependent bounded errors. General $m$ uses degree
+$2\operatorname{rad}(m)$. Under the characteristic bound alone,
+Theorem~\ref{thm:D} with $d\mu(v)=c\,dv$ gives any nonzero real
+residue $c$ at one in degree two, with no other poles. Squaring the
+product for $c/2$ gives the same residue in degree four. These
+examples have superpolynomial disk mean. We leave open whether a
+linear absolute mean bound forces rationality in degree two.
 
 \appendix
 \section{Reproducing the certificates}\label{app}
-Run \texttt{python -I -B scripts/verify\_certificates.py} from the
-repository root with assertions enabled. The program uses standard
-library integers and fractions. It checks finite identities and
-inequalities used above. The analytic bounds and existence arguments
-are proved in the text.
+Run \texttt{python -I -B scripts/verify\_certificates.py} at the
+repository root. The checks use standard library integers and
+fractions. The text proves the analytic bounds and existence results.
 
 \subsection{Local factors and modular forms}
-The program checks the character matrix, the additive reduction steps
-at $2$, the twist signs and the conductor product. At good primes it
-counts square roots modulo $p$ to compute each trace. Bad factors
-come from the reduction types. It checks the local square and
-reciprocity at all 669 primes through 5000 and computes the
-coefficients through 5000 by the multiplicative recurrences. For each
-eta quotient it checks the weight, congruences, square condition,
-cusp positivity and symmetry under $j\mapsto N_d/j$, then compares
-the expansion through the Sturm bound.
+The program checks the character matrix, reduction at $2$, twist signs
+and conductor product. Point counts and bad reduction types give
+local factors at all 669 primes through 5000. It verifies the local
+squares and reciprocity, computes coefficients through 5000 and
+checks $F^2=G$ by Dirichlet convolution. For each eta quotient it
+checks the weight, congruences, square condition, cusp positivity,
+Fricke symmetry and expansion through the Sturm bound.
 
 \subsection{Interval arithmetic}
 An interval is stored as $[l/S,h/S]$ with integer endpoints in
 units of $1/S=10^{-72}$. Products and quotients round lower endpoints
-down and upper endpoints up, including for negative inputs.
+down and upper endpoints up, including for negative numerators.
+Divisors are strictly positive.
 Square roots use integer square roots of $lS,hS$ with one unit
 added at the upper end. Each of the following elementary remainders
 is covered by widening the result by one unit on each side before
@@ -941,7 +1017,7 @@ For Euler's constant use
 with exact Bernoulli numbers. The next term bounds the absolute
 remainder by $|B_{42}|/(42\cdot1000^{42})<1/S$.
 Indeed expand $(1000^2+t^2)^{-1}$ by a finite geometric sum in
-the digamma remainder integral
+the digamma remainder integral \cite[5.9.15, 25.6.2]{DLMF}
 $2\int_0^\infty t\,dt/((1000^2+t^2)(e^{2\pi t}-1))$.
 The remainder is bounded by the integral of the first omitted term.
 
@@ -974,9 +1050,10 @@ The tests for Theorem~\ref{thm:C} use $1\le m\le64$ and
 $m=81,128,625,1024,2^{20}$. They check coordinate quotients,
 221 possible order cases, the corrected local factors, power
 divisibility and both signs of the residue.
-For Theorem~\ref{thm:D} they check the exact cardinal formula
-and perturbed grids up to $d=50$, including polynomial moments
-through degree 49. A separate finite block uses $n=2^{16}$,
+For Theorem~\ref{thm:D} they check the exact cardinal formula,
+the bounds with the extra node and polynomial moments through
+degree 49. A separate finite block uses $\varepsilon=1/3$,
+$\eta=1/16$, $n=2^{16}$,
 $h=2^{12}$, $d=2$, $M=16$. With $b=\log4$, an atom of mass
 $1/37$ at $u=8$ contributes $-n/(8\cdot37)$ and $a_2=0$ gives
 $\ell_n=32$. The block checks transfer of the difference to 32
@@ -1004,12 +1081,17 @@ Variet\"aten \"uber Zahlk\"orpern, Invent. Math. 73 (1983), 349--366.
 \href{https://doi.org/10.1007/BF01418933}{On the difference between
 consecutive primes}, Invent. Math. 15 (1972), 164--170.
 \bibitem{IK} H. Iwaniec and E. Kowalski, \emph{Analytic Number Theory},
-AMS Colloquium Publications 53, American Mathematical Society, 2004.
+AMS Colloquium Publications 53, 2004.
 \bibitem{Min} G. T. Minton, Linear recurrence sequences satisfying
 congruence conditions, Proc. Amer. Math. Soc. 142 (2014), 2337--2352.
+\bibitem{Ono} K. Ono, \emph{The Web of Modularity: Arithmetic of the
+Coefficients of Modular Forms and $q$-Series}, CBMS 102, AMS, 2004.
 \bibitem{DLMF} NIST Digital Library of Mathematical Functions,
+\href{https://dlmf.nist.gov/5.9.E15}{5.9.15},
 \href{https://dlmf.nist.gov/10.31.E2}{10.31.2},
-\href{https://dlmf.nist.gov/10.32.E8}{10.32.8} and
+\href{https://dlmf.nist.gov/10.32.E8}{10.32.8},
+\href{https://dlmf.nist.gov/10.43.E19}{10.43.19},
+\href{https://dlmf.nist.gov/25.6.E2}{25.6.2} and
 \href{https://dlmf.nist.gov/25.15}{25.15}.
 \bibitem{RS} M. Radziwi{\l}{\l} and K. Soundararajan,
 Moments and distribution of central $L$-values of quadratic twists of
