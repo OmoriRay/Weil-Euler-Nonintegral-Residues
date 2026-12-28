@@ -1,4 +1,4 @@
-"""Exact finite certificates for v2.0.1. All interval endpoints are integers."""
+"""Exact finite certificates for v3.0.0. All interval endpoints are integers."""
 from fractions import Fraction as F
 from math import comb, factorial, gcd, isqrt, lcm, prod
 
@@ -99,6 +99,26 @@ def local_data():
             tau[n] *= k + 1
             c[n] = -sum(u[j] * c[n // p**j] for j in range(1, min(k + 1, len(u))))
     assert len(PRIMES) == 669 and sum(bool(v) for v in c[1:]) == 121
+    assert [p for p in PRIMES if p < 81 and p % 8 == 1] == [17, 41, 73]
+    assert all(pow(p, 3, 7) == 6 for p in (17, 41, 73))
+    # A power-of-two envelope 2^j costs at least 9^j in the index.
+    exponents = [0] * (LIMIT + 1)
+    for p in PRIMES:
+        even = p in (2, 7) or not (coeff[1][p] and p % 8 == 1 and pow(p, 3, 7) == 1)
+        if not even:
+            assert p >= 81
+        for n in range(p, LIMIT + 1, p):
+            k = 1
+            while n % p**(k + 1) == 0:
+                k += 1
+            if even and k % 2:
+                assert not c[n]
+            exponents[n] += k // 2 if even else 2 * k
+    for n in range(1, LIMIT + 1):
+        if c[n]:
+            j = exponents[n]
+            assert n >= 9**j and c[n]**2 <= n * 4**j
+    assert exponents[9] == 1 and c[9]**2 == 9 * 4
     assert [(r[5], r[17]) for r in coeff.values()] == [(-2, 2), (2, 2), (2, -2), (-2, -2)]
     assert [c[n] for n in (1, 9, 25, 49, 81, 113, 121, 137)] == [1, -6, -6, -7, 27, -28, -22, -44]
     for n in range(1, LIMIT + 1):
@@ -398,22 +418,43 @@ def bessel(c, pi, gamma):
     assert g.inside(".611296123046817", ".611296123046819")
 
     root = exact(LIMIT + 1).sqrt()
+    assert 2**3 < 9 and F(5, 6) - F(1, 4) == F(7, 12)
     assert (exact(2) * (scale / 2 + exact(3) / (root * 16))).inside(0, ".72")
 
-    def tail(power, constant):
-        # a = power/4 in the integral comparison.
-        delta = base - exact(power + 2) / (root * 2)
+    # Bracket u^(1/12) once for both pairs of majorants.
+    lo, hi = S, 3 * S
+    target = (LIMIT + 1) * S**12
+    while hi - lo > 1:
+        mid = (lo + hi) // 2
+        if mid**12 <= target:
+            lo = mid
+        else:
+            hi = mid
+    assert lo**12 <= target < hi**12
+
+    def tail(a, constant):
+        delta = base - exact(2 * a + 1) / root
         assert delta.lo > 0
         value = exact(constant) * exp(-base * root) * (ONE + root * 2 / delta)
-        for _ in range(power):
-            value = value * root.sqrt()
+        power = a * 12
+        assert power.denominator == 1
+        for _ in range(power.numerator):
+            value = value * Interval(lo, hi)
         return value
 
-    tf, tg = tail(5, 2), tail(7, ".72")
+    tf, tg = tail(F(5, 4), 2), tail(F(7, 4), ".72")
     assert tf.inside(0, "4e-15") and tg.inside(0, "1e-13")
     assert f.widen(tf.hi).inside("-.07090251036527", "-.07090251036525")
     assert g.widen(tg.hi).inside(".6112961230467", ".6112961230470")
-    print("PASS B: 121 pairs, Bessel series and both infinite tails; both reflection signs excluded")
+    assert (exact("1.5") * (scale / 2 + exact(3) / (root * 16))).inside(0, ".54")
+
+    tf, tg = tail(F(7, 12), "1.5"), tail(F(13, 12), ".54")
+    assert tf.inside(0, "1e-17") and tg.inside(0, "2.5e-16")
+    assert f.inside("-.070902510365261929", "-.070902510365261927")
+    assert g.inside(".611296123046817764", ".611296123046817766")
+    assert f.widen(tf.hi).inside("-.07090251036526194", "-.07090251036526191")
+    assert g.widen(tg.hi).inside(".6112961230468175", ".6112961230468181")
+    print("PASS B: 121 pairs, 5000 coefficient bounds, original and improved tails, both signs")
 
 
 def binomial_factor(step, value, power):
@@ -537,6 +578,14 @@ def transfer_checks():
         # -T U'/U has coefficient alpha^k+beta^k.
         seq = [0] + [power_sum(trace, p, k) for k in range(1, 13)]
         assert mul(seq, [1, -trace, p])[:13] == [0, trace, -2 * p] + [0] * 10
+        # Direct transfer for Q. The source is -log(n) times the log-series error.
+        incoming_q = log(exact(n)) * (-incoming.numerator) / incoming.denominator
+        log_p = log(exact(p))
+        quotient = -incoming_q / log_p
+        rounded = (quotient.lo + S // 2) // S
+        assert quotient.hi < rounded * S + S // 2 and rounded**2 < 4 * p
+        residual = incoming_q + log_p * rounded
+        assert 2 * max(-residual.lo, residual.hi) <= log_p.lo
     print("PASS D: augmented grids, weight bounds, moments through degree 49, transfer to 32 primes")
 
 
@@ -574,6 +623,247 @@ def residues():
     print("PASS D/E: Fourier modes, irrational atom, Catalan and Gauss identities")
 
 
+def rejected(check, *args):
+    """Only a failed certificate assertion counts as detecting a mutation."""
+    try:
+        check(*args)
+    except AssertionError:
+        return 1
+    raise AssertionError(f"Mutation survived {check.__name__}")
+
+
+def asymptotic_identities():
+    def mean_constant(conductor, omitted, correction, claimed):
+        # exp(c/r) / pi^2. The two affine arguments have slopes 4 and 2.
+        primitive = F(2, conductor * omitted)
+        quotient = (primitive / 4)**4 / (primitive / 2)**2
+        assert quotient * correction**2 == claimed**2 and claimed > 0
+
+    def square_term(p, trace, weight):
+        assert weight == 2 * p - trace**2
+
+    def saturation_gap(p, trace, degree):
+        # Distance of D sqrt(p) from the closest integer is strictly positive.
+        assert trace**2 < degree**2 * p
+        k = isqrt(degree**2 * p)
+        assert k**2 < degree**2 * p < (k + 1)**2
+
+    mutations = 0
+    modulus = prod(PRIMES[:6])
+    for mask in range(64):
+        conductor = prod(p for j, p in enumerate(PRIMES[:6]) if mask >> j & 1)
+        omitted = modulus // conductor
+        mean_constant(conductor, omitted, modulus, F(1, 4))
+        mutations += rejected(mean_constant, conductor, omitted * 2, modulus, F(1, 4))
+    # The conductor-one case already detects the erroneous log(pi/2).
+    mean_constant(1, 1, 1, F(1, 4))
+    mutations += rejected(mean_constant, 1, 1, 1, F(1, 2))
+    for p in PRIMES:
+        for degree in (2, 4):
+            trace = (degree // 2) * isqrt(4 * p)
+            saturation_gap(p, trace, degree)
+        a = isqrt(4 * p)
+        square_term(p, a, -power_sum(a, p, 2))
+    for p in PRIMES[:16]:
+        mutations += rejected(square_term, p, 0, -2 * p)
+        mutations += rejected(saturation_gap, p, isqrt(4 * p) + 1, 2)
+    print(f"PASS C/G/H: 65 mean constants, 669 square terms, 1338 trace gaps, {mutations} mutations caught")
+    return mutations
+
+
+def principal_parts():
+    def verify_jet(series, jet, order):
+        assert mul(series, jet)[:order] == [1] + [0] * (order - 1)
+
+    cases = mutations = 0
+    for order in range(1, 13):
+        uniform = [F((-1)**j * (2**(j + 1) - 1), factorial(j + 1)) for j in range(order)]
+        for delay in (1, 2, 17, 128):
+            series = [1]
+            for _ in range(delay):
+                series = mul(series, uniform)[:order]
+            jet = [1]
+            for i in range(1, order):
+                jet.append(-sum(series[k] * jet[i - k] for k in range(1, i + 1)))
+            verify_jet(series, jet, order)
+            mutations += rejected(verify_jet, series, jet[:-1] + [jet[-1] + 1], order)
+            cases += 1
+
+    def rectangle(a, frequency, bound):
+        # Horizontal endpoints and the midpoint of the left side.
+        right = bound - F(a, 4)
+        left = bound - F(frequency, 2)
+        assert max(right, left, left + F(a, 4)) < -1
+
+    for b in range(1, 17):
+        a = 4 * (b + 2)
+        rectangle(a, 2 * (b + a + 2), b)
+        mutations += rejected(rectangle, 4 * b, 2 * (b + a + 2), b)
+    print(f"PASS F: {cases} delayed Laurent jets, 16 Gaussian bounds, {mutations} mutations caught")
+    return mutations
+
+
+# Integer coordinates in Z[z]/(z^24-z^12+1), z a primitive 72nd root.
+def cyclotomic(values):
+    values = list(values) + [0] * max(0, 24 - len(values))
+    for i in range(len(values) - 1, 23, -1):
+        values[i - 12] += values[i]
+        values[i - 24] -= values[i]
+    return tuple(values[:24])
+
+
+def phase(j):
+    return cyclotomic([0] * (j % 72) + [1])
+
+
+def rotate(value, j):
+    return cyclotomic([0] * (j % 72) + list(value))
+
+
+def combine(a, b, sign=1):
+    return tuple(x + sign * y for x, y in zip(a, b))
+
+
+def periodic_blocks():
+    zero = cyclotomic([])
+    unit = phase(0)
+    assert rotate(unit, 36) == tuple(-v for v in unit)
+    assert len({phase(i) for i in range(72)}) == 72
+
+    def evaluate(block, k):
+        result = zero
+        for j, weight in block.items():
+            result = combine(result, rotate(weight, k * j))
+        return result
+
+    def verify_modes(block, cutoff):
+        assert all(evaluate(block, k) == zero for k in range(-cutoff, cutoff + 1))
+        assert evaluate(block, cutoff + 1) != zero
+
+    def verify_feedback(source, correction, scheduled):
+        # In e^(-at) units, periods repeat without a multiplier.
+        residual = dict(source)
+        for i, v in scheduled.items():
+            residual[i] = combine(residual.get(i, zero), v)
+        for j in range(72 * 5):
+            assert combine(residual.get(j, zero), residual.get(j - 72, zero), -1) == (
+                combine(source.get(j, zero), correction.get(j, zero)))
+
+    cases = mutations = 0
+    for cutoff in (1, 2, 3):
+        # P(X) = product (X-z^k), constant term -1.
+        polynomial = [unit]
+        for k in range(-cutoff, cutoff + 1):
+            old = polynomial
+            polynomial = [zero] + old
+            for j, w in enumerate(old):
+                polynomial[j] = combine(polynomial[j], rotate(w, k), -1)
+        assert polynomial[0] == tuple(-a for a in unit)
+        for start in range(6, 17):
+            source = {start: unit, start + 1: tuple(-2 * x for x in unit)}
+            block = dict(source)
+            # Eliminate the early powers by multiples of P. Only [18,24] remains.
+            for i in range(start, 18):
+                w = block.pop(i)
+                for j, v in enumerate(polynomial[1:], 1):
+                    block[i + j] = combine(block.get(i + j, zero), cyclotomic(mul(v, w)))
+            correction = {j: tuple(-a for a in w) for j, w in block.items()}
+            assert min(correction) == 18 and max(correction) == 18 + 2 * cutoff <= 24
+            combined = {**source, **correction}
+            verify_modes(combined, cutoff)
+            for value in correction.values():
+                conjugate = tuple(sum(value[j] * phase(-j)[k] for j in range(24))
+                                  for k in range(24))
+                assert value == conjugate
+            damaged = dict(combined)
+            damaged[18] = combine(damaged[18], unit)
+            mutations += rejected(verify_modes, damaged, cutoff)
+            scheduled = dict(correction)
+            for m in range(1, 5):
+                scheduled.update({72 * m + i: w for i, w in combined.items()})
+            verify_feedback(source, correction, scheduled)
+            scheduled[72 + start] = tuple(-a for a in unit)
+            mutations += rejected(verify_feedback, source, correction, scheduled)
+            cases += 1
+
+    def contraction(period):
+        assert 584 * 4 * S < (exp(exact(period)) - ONE).lo
+        for m in range(1, 101):
+            assert 2 * (m * period + 1) - (m * period + 4) > 1
+
+    contraction(12)
+    mutations += rejected(contraction, 7)
+    print(f"PASS G: {cases} cyclotomic blocks, five periods each, contraction, {mutations} mutations caught")
+    return mutations
+
+
+def boundary():
+    # Include both capacity endpoints and negative totals with nonzero remainder.
+    splits = 0
+    for p in PRIMES[:16]:
+        limit = isqrt(4 * p)
+        for g in range(1, 5):
+            for total in range(-g * limit, g * limit + 1):
+                q, r = divmod(total, g)
+                traces = [q + 1] * r + [q] * (g - r)
+                assert sum(traces) == total and all(t * t <= 4 * p for t in traces)
+                poly = [1]
+                for t in traces:
+                    poly = mul(poly, [1, -t, p])
+                reciprocal(poly, p)
+                assert len(poly) == 2 * g + 1 and poly[1] == -total
+                splits += 1
+
+    assert splits == 2804
+
+    def verify_degree(constant, cosine, degree):
+        # Both endpoint values of constant + cosine*cos(t) occur.
+        maximum = max(abs(constant - cosine), abs(constant + cosine))
+        assert degree > 0 and degree % 2 == 0 and maximum <= degree
+        assert degree == 2 or maximum > degree - 2
+
+    cases = mutations = 0
+    for j in range(-6, 7):
+        for k in range(-6, 7):
+            degree = 2 * max(1, (abs(j) + abs(k) + 3) // 4)
+            verify_degree(F(j, 2), F(k, 2), degree)
+            mutations += rejected(verify_degree, F(j, 2), F(k, 2), degree - 2)
+            cases += 1
+
+    # Fit integral sqrt(x) dx and its first moment on [32^2,64^2].
+    primes = [p for p in PRIMES if 1024 <= p < 4096]
+    total = F(2 * (64**3 - 32**3), 3)
+    moment = F(2 * (64**5 - 32**5), 5)
+    n, s, t = len(primes), sum(primes), sum(p**2 for p in primes)
+    slope = (moment * n - total * s) / (n * t - s**2)
+    offset = (total - slope * s) / n
+
+    def verify_fit(weights):
+        assert sum(weights) == total and sum(p * w for p, w in zip(primes, weights)) == moment
+        # log p >= 10 log 2 > 6.9, p^(1/4) <= 8.
+        assert LOG2.lo * 10 > F("6.9") * S
+        assert all((abs(w) / F("6.9") + 8)**2 <= 4 * p for p, w in zip(primes, weights))
+
+    weights = [offset + slope * p for p in primes]
+    assert n == 392
+    verify_fit(weights)
+    weights[0] += 1
+    weights[1] -= 1
+    mutations += rejected(verify_fit, weights)
+
+    def verify_saturation(x, z, sign):
+        # p = x^4 as a formal variable, z = -sign*(D*x^2-x).
+        assert 4 * x**2 - abs(z) == x and z * sign < 0
+
+    for x in range(2, 34):
+        for sign in (-1, 1):
+            verify_saturation(x, sign * (x - 4 * x**2), sign)
+            mutations += rejected(verify_saturation, x, -sign * 4 * x**2, sign)
+    print(f"PASS H: {cases} degree minima, {splits} trace splits, {n} prime weights, "
+          f"64 saturation cases, {mutations} mutations caught")
+    return mutations
+
+
 if __name__ == "__main__":
     coefficients, root = local_data()
     eta_checks(coefficients)
@@ -584,4 +874,6 @@ if __name__ == "__main__":
     character_products()
     transfer_checks()
     residues()
-    print("PASS v2.0.1: all finite certificates (integer and rational arithmetic)")
+    mutations = asymptotic_identities() + principal_parts() + periodic_blocks() + boundary()
+    assert mutations == 462
+    print(f"PASS v3.0.0: all finite certificates (integer and rational arithmetic), {mutations} mutations caught")

@@ -1,13 +1,40 @@
 # Euler Products with Integral Weil Factors and Nonintegral Logarithmic Residues
 
-**Preprint v2.0.1** by **omoriray**, sole author responsible for the
+**Preprint v3.0.0** by **omoriray**, sole author responsible for the
 mathematics, manuscript and code. Distributed under the [MIT license](LICENSE).
 
 [Paper](paper/main.pdf) | [Submission copy](paper/tlms-submission.pdf) |
 [Source](paper/main.tex) | [Submission source](paper/tlms-submission.tex) |
 [Certificates](scripts/verify_certificates.py)
 
-## Results
+## Main result
+
+**A linear absolute disk mean does not force rational residues.**
+In arithmetic normalization one can prescribe, for example, residue pi
+at s = 1/2 with integral reciprocal quadratic Weil denominators, absolute
+convergence for Re s > 1 and no other poles on the line Re s = 1/2.
+The logarithmic derivative has characteristic O(R log R) and absolute
+disk mean O((log R)/R). Auxiliary poles occur off the selected lines.
+
+The distinction between two prescription problems is essential.
+
+| Pole constraint | Result |
+| --- | --- |
+| All poles in a finite union of vertical lattices, bounded degrees positive at every sufficiently large prime | The absolute disk mean grows faster than every exponential, even if there are no poles |
+| Simple poles prescribed on finitely many lines strictly left of 3/2 | Any locally finite, conjugation-symmetric data are possible in degree two with vanishing mean and auxiliary poles |
+| All principal parts prescribed in Re s <= h for fixed 1 <= h < 3/2, no other poles | Any closed discrete, conjugation-symmetric data are possible in degree two without a mean bound |
+| Finite pole data on Re s = 3/2, other lines unrestricted | Only simple poles are possible. Minimum degree is the least positive even integer bounding the absolute trigonometric sum of the residues |
+
+The first and third rows are Theorem F. The second is Theorem G.
+For finite lists in G the auxiliary poles must themselves escape
+every finite union of vertical lattices. Every positive even degree
+works by scaling the residues before taking a power.
+The fourth row is Theorem H. A conjugate pair of residues 3/2 at heights
+1 and -1 on the boundary requires degree four. A constant boundary
+residue equal to the degree in absolute value forces another real pole
+in [1,3/2). A pole of order at least two gives infinite area locally.
+
+## Other results
 
 When the logarithmic derivative of a nonzero germ extends to the plane
 with only simple poles, the germ has a single-valued meromorphic
@@ -35,8 +62,8 @@ integral local factors and analytic growth bounds imply about those residues.
   quadratically spaced primes gives a uniform bound on the sum of the
   absolute weights. The Dirichlet series has abscissa of absolute
   convergence exactly one. The logarithmic derivative has characteristic
-  O(R log R) and its absolute disk mean grows faster than every power
-  of R. One example gives sqrt(2) at alternate sites. Another
+  O(R log R) and its absolute disk mean grows faster than every
+  exponential by Theorem F. One example gives sqrt(2) at alternate sites. Another
   gives rational residues with unbounded denominators in a single product.
 - **Proposition E.** At one prime, let f be an integral power series
   with constant term one and positive radius of convergence. If T f'/f
@@ -44,7 +71,18 @@ integral local factors and analytic growth bounds imply about those residues.
   than one, its poles are automatically simple and some positive
   integer power of f is a rational function. The radius threshold is sharp.
 
-## Reproduce v2.0.1
+For A and C the disk-mean expansion includes the constant term
+with error O(1/log R). In particular, for m = 2^j with j >= 1
+the mean for F_m is 2 log R - 1 - 2 log(pi/4) + O_m(1/log R).
+In B the optimal exponent in the constant-one
+bound for |c_n| is 1/2 + log(2)/log(9), attained at n = 9.
+The two certified Bessel tails are below 1e-17 and 2.5e-16.
+For finite quadratic prescriptions in G with h = 1, the sum of
+|a_p| log p through X is O(X). The limsup of this sum divided by X
+is at least |1 - r|, where r is the residue of Q at one, taken to
+be zero at a regular point.
+
+## Reproduce v3.0.0
 
 Run from the repository root with Python assertions enabled.
 
@@ -61,10 +99,17 @@ arithmetic. The appendix specifies the analytic error bounds.
 | --- | --- |
 | A and B | 669 primes, Dirichlet convolution through 5000, bad factors, eta quotients, Sturm bounds and signed interval tests |
 | A | 12 enclosures using 5120 midpoints and 160 coefficients each |
-| B | 121 nonzero Bessel pairs through index 5000, both infinite tails |
+| B | 5000 coefficient bounds, 121 nonzero Bessel pairs, original and sharper tails |
 | C | 69 denominators, 221 order cases, omitted primes and signed residues |
 | D | Weight bounds, polynomial moments through degree 49, transfer to 32 primes, Fourier examples |
 | E | Catalan expansion and Gauss congruences through degree 200 |
+| C, G and H | 65 mean constants including the affine scales, 669 square terms and 1338 trace gaps |
+| F | 48 delayed Laurent jets and 16 Gaussian comparisons |
+| G | 33 exact cyclotomic blocks over five periods each, feedback signs and contraction |
+| H | 169 degree minima, 2804 trace splits in degrees 2 through 8, two moments at 392 primes and 64 saturation cases |
+
+The verifier reports 12 groups and requires all 462 negative mutations
+to be caught. Unexpected exceptions and surviving mutations fail the run.
 
 The second command reruns the certificates, checks the two TeX sources
 for equality, checks versions, labels, citations and authorship, and builds both
@@ -81,17 +126,15 @@ to use the bundled TeX fonts on Windows. After editing
 
 ## Scope
 
-For the logarithmic disk mean in Theorem C, degree four gives unbounded
-denominators along the powers of two. For general m the construction
-uses degree 2 rad(m). Under the characteristic bound alone, Theorem D
-with constant density gives any nonzero real residue at one in degree
-two, or in degree four by squaring the product for half that residue.
-The quadratic examples leave open whether a linear absolute disk mean
-bound forces rationality.
+Theorem G imposes no functional equation. Its characteristic estimate
+assumes O(R log R) prescribed sites in the disk. Theorem H gives
+simultaneous control of the interior spectrum separated from the edge
+except for a constant saturated boundary sum. It does not classify all
+possible extra poles in that case.
 
-The paper uses no unpublished preprint as a theorem input. The separate
-finite-family argument and quantitative pole count mentioned in the
-earlier source review are outside its scope.
+The proofs use established mathematical theorems, including prime
+distribution estimates. The paper uses no unpublished preprint as
+a theorem input. The code uses only the Python standard library.
 
 The certificates check finite computations under the bounds proved in
 the paper. They do not establish publication priority or replace peer

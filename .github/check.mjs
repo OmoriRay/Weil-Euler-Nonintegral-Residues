@@ -5,7 +5,8 @@ import { resolve } from 'node:path';
 import { inflateSync } from 'node:zlib';
 
 const editions = ['main', 'tlms-submission'];
-const version = 'v2.0.1';
+const version = 'v3.0.0';
+const mutations = 462;
 const read = file => readFileSync(file, 'utf8');
 function asciiTree(dir) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -100,18 +101,34 @@ function asciiPdf(path, pages) {
   writeFileSync(path, pdf, 'ascii');
 }
 
-const source = read('paper/main.tex');
-assert.equal(read('paper/tlms-submission.tex'), source, 'Editions differ');
+const main = readFileSync('paper/main.tex');
+assert(main.equals(readFileSync('paper/tlms-submission.tex')), 'Editions differ');
+assert(!main.some(b => b > 127), 'Non-ASCII TeX source');
+const source = main.toString('ascii');
 assert.match(source, /% BEGIN_DISCLOSURE\s+\\paragraph\{Methodology and AI Assistance Disclosure\}[^%]+% END_DISCLOSURE/);
-assert(source.includes('\\author{omoriray}'));
+assert.match(source, /% BEGIN_DISCLOSURE[^%]*OpenAI Codex[^%]*omoriray is\s+the sole author and takes full responsibility[^%]*% END_DISCLOSURE/);
+assert.deepEqual(source.match(/\\author\{[^}]*\}/g), ['\\author{omoriray}']);
+assert(source.includes('\\usepackage[hypertexnames=false]{hyperref}'));
+assert.doesNotMatch(source, /verify\\?_certificates|scripts[\\/]|\.github[\\/]/i);
 const zenodo = JSON.parse(read('.zenodo.json'));
 assert.deepEqual(zenodo.creators, [{ name: 'omoriray' }]);
 assert.equal(zenodo.version, version);
-assert.deepEqual([...read('CITATION.cff').matchAll(/^[ \t]*version: "([^"]+)"/gm)].map(m => m[1]),
+const citation = read('CITATION.cff');
+assert.deepEqual([...citation.matchAll(/^[ \t]*- name: "([^"]+)"/gm)].map(m => m[1]),
+  ['omoriray', 'omoriray']);
+assert.deepEqual([...citation.matchAll(/^[ \t]*title: "([^"]+)"/gm)].map(m => m[1]),
+  [zenodo.title, zenodo.title]);
+assert.deepEqual([...citation.matchAll(/^[ \t]*version: "([^"]+)"/gm)].map(m => m[1]),
   [version, version]);
+assert(source.includes('pdfauthor={omoriray}'));
+assert(source.includes('pdftitle={' + zenodo.title + '}'));
 assert(source.includes('pdfsubject={Preprint ' + version + '}'));
 assert(source.includes('(' + version + ')}'));
-assert(read('README.md').includes('**Preprint ' + version + '**'));
+const readme = read('README.md');
+assert(readme.startsWith('# ' + zenodo.title + '\n'));
+assert(readme.includes('**Preprint ' + version + '**'));
+assert(readme.includes('all ' + mutations + ' negative mutations'));
+assert(source.includes('The ' + mutations + ' negative tests'));
 const keys = pattern => [...source.matchAll(pattern)].map(m => m[1]);
 const labels = keys(/\\(?:label|bibitem)\{([^}]+)\}/g);
 assert.equal(labels.length, new Set(labels).size);
@@ -119,7 +136,12 @@ for (const key of keys(/\\(?:ref|eqref|pageref|cite)(?:\[[^\]]*\])?\{([^}]+)\}/g
   for (const item of key.split(',')) assert(labels.includes(item.trim()), key);
 }
 const result = run('python', ['-I', '-B', 'scripts/verify_certificates.py'], '.', '.github/python.log');
-assert(result.includes('PASS ' + version + ': all finite certificates'));
+const reports = result.trim().split(/\r?\n/);
+const summary = reports.pop();
+assert.equal(reports.length, 12);
+assert(reports.every(line => line.startsWith('PASS ')));
+assert(summary.startsWith('PASS ' + version + ': all finite certificates'));
+assert(summary.endsWith(', ' + mutations + ' mutations caught'));
 const counts = editions.map(name => {
   run('tectonic', ['--color', 'never', '--keep-logs', name + '.tex'], 'paper', '.github/build.log');
   const log = 'paper/' + name + '.log';
