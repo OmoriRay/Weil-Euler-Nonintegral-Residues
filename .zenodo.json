@@ -1,6 +1,6 @@
 {
   "title": "Euler Products with Integral Weil Factors and Nonintegral Logarithmic Residues",
-  "version": "v3.0.0",
+  "version": "v4.0.0",
   "upload_type": "publication",
   "publication_type": "preprint",
   "creators": [
@@ -8,6 +8,6 @@
       "name": "omoriray"
     }
   ],
-  "description": "Integral quadratic Weil products realize any nonzero real residue at one half with absolute disk mean O((log R)/R) for the logarithmic derivative. Simple poles can be prescribed on finitely many vertical lines strictly left of real part three halves, allowing auxiliary poles elsewhere. For bounded local degrees positive at all sufficiently large primes, confinement of all poles to finitely many vertical lattices forces superexponential mean growth. Further results prescribe principal parts without a mean bound, determine the minimum degree for finite boundary data, and sharpen the disk means of the fourfold and character examples. Includes exact arithmetic, interval certificates and negative tests.",
+  "description": "Integral quadratic Weil products realize arbitrary symmetric simple pole data on selected interior lines at optimal inverse-radius disk mean. In the same degree every integer m >= 2 occurs as the least meromorphic power, with just one nonintegral logarithmic residue. The paper classifies summable boundary spectra, prescribes discrete principal parts, proves a superexponential lattice obstruction and gives character and abelian fourfold examples with exact arithmetic certificates.",
   "license": "MIT"
 }

@@ -1,4 +1,4 @@
-"""Exact finite certificates for v3.0.0. All interval endpoints are integers."""
+"""Exact finite certificates for v4.0.0. All interval endpoints are integers."""
 from fractions import Fraction as F
 from math import comb, factorial, gcd, isqrt, lcm, prod
 
@@ -136,7 +136,7 @@ def local_data():
         return out
 
     assert convolve(c, c) == convolve(convolve(coeff[1], coeff[2]), convolve(coeff[7], coeff[14]))
-    print("PASS A/B: descent matrix, bad-prime data, 669 local squares, coefficients to 5000")
+    print("PASS F/G: descent matrix, bad-prime data, 669 local squares, coefficients to 5000")
     return coeff, c
 
 
@@ -169,7 +169,7 @@ def eta_checks(coeff):
         assert series[1:] == coeff[d][1:bound + 1]
         assert [(i, v) for i, v in enumerate(series) if v] == (
             [(1, 1), (5, -2)] if d == 1 else [(1, 1), (5, 2), (9, -3), (13, -6)])
-    print("PASS A: eta congruences, cusps, Fricke symmetry and both Sturm comparisons")
+    print("PASS F: eta congruences, cusps, Fricke symmetry and both Sturm comparisons")
 
 
 # [lo/S, hi/S]. Floor lower endpoints and ceil upper endpoints, including negatives.
@@ -329,7 +329,7 @@ def rounding_checks():
         y = horner([a * S for a in terms], r)
         for t in (F(r.lo, S), F(1, 2), F(r.hi, S)):
             assert y.lo <= S * sum(a * t**j for j, a in enumerate(terms, 1)) <= y.hi
-    print("PASS A/B: signed interval extrema, square roots and sign-changing Horner sums")
+    print("PASS F/G: signed interval extrema, square roots and sign-changing Horner sums")
 
 
 def critical_line(coeff, pi):
@@ -382,7 +382,7 @@ def critical_line(coeff, pi):
     assert F(sum(orders), 2) == 1
     changes = sum(v[1].lo > 0 > v[2].hi for v in sums.values())
     assert F(changes, 2) == F(1, 2)
-    print("PASS A: 12 midpoint enclosures, central orders 0,0,1,1 and one simple zero (1.36,1.37)")
+    print("PASS F: 12 midpoint enclosures, central orders 0,0,1,1 and one simple zero (1.36,1.37)")
 
 
 def bessel(c, pi, gamma):
@@ -414,6 +414,13 @@ def bessel(c, pi, gamma):
             deriv = deriv + b * (term * (j + 1) - ONE / 2)
         f = f + k0.widen(1) * c[n]
         g = g + deriv.widen(1) * c[n]
+        if n == 361:
+            short_f, short_g = f, g
+    assert [(i, c[i]) for i in range(1, 401) if c[i]] == [
+        (1, 1), (9, -6), (25, -6), (49, -7), (81, 27), (113, -28), (121, -22),
+        (137, -44), (169, 10), (193, -28), (225, 36), (233, 52), (281, 20),
+        (289, -30), (337, 36), (361, -38)]
+    assert c[457] == 84 and (2 * abs(c[457]))**12 > 3**12 * 457**7
     assert f.inside("-.070902510365263", "-.070902510365261")
     assert g.inside(".611296123046817", ".611296123046819")
 
@@ -421,40 +428,54 @@ def bessel(c, pi, gamma):
     assert 2**3 < 9 and F(5, 6) - F(1, 4) == F(7, 12)
     assert (exact(2) * (scale / 2 + exact(3) / (root * 16))).inside(0, ".72")
 
-    # Bracket u^(1/12) once for both pairs of majorants.
-    lo, hi = S, 3 * S
-    target = (LIMIT + 1) * S**12
-    while hi - lo > 1:
-        mid = (lo + hi) // 2
-        if mid**12 <= target:
-            lo = mid
-        else:
-            hi = mid
-    assert lo**12 <= target < hi**12
+    def bounds(u, first, second):
+        root = exact(u).sqrt()
+        # Bracket u^(1/12) once for both pairs of majorants.
+        lo, hi = S, 3 * S
+        target = u * S**12
+        while hi - lo > 1:
+            mid = (lo + hi) // 2
+            if mid**12 <= target:
+                lo = mid
+            else:
+                hi = mid
+        assert lo**12 <= target < hi**12
 
-    def tail(a, constant):
-        delta = base - exact(2 * a + 1) / root
-        assert delta.lo > 0
-        value = exact(constant) * exp(-base * root) * (ONE + root * 2 / delta)
-        power = a * 12
-        assert power.denominator == 1
-        for _ in range(power.numerator):
-            value = value * Interval(lo, hi)
-        return value
+        def tail(a, constant):
+            delta = base - exact(2 * a + 1) / root
+            assert delta.lo > 0
+            value = exact(constant) * exp(-base * root) * (ONE + root * 2 / delta)
+            power = a * 12
+            assert power.denominator == 1
+            for _ in range(power.numerator):
+                value = value * Interval(lo, hi)
+            return value
 
-    tf, tg = tail(F(5, 4), 2), tail(F(7, 4), ".72")
+        return tail(*first), tail(*second)
+
+    u = 401
+    assert (exact("1.5") * (scale / 2 + exact(3) / (exact(u).sqrt() * 16))).inside(".54", ".55")
+    tf, tg = bounds(u, (F(7, 12), "1.5"), (F(13, 12), ".55"))
+    assert short_f.inside("-.070912128726375", "-.070912128726373")
+    assert short_g.inside(".611359871262731", ".611359871262733")
+    assert tf.inside(0, ".002444074") and tg.inside(0, ".019557574")
+    assert short_f.widen(tf.hi).inside("-.073357", "-.068468")
+    assert short_g.widen(tg.hi).inside(".591802", ".630918")
+    print("PASS G: 16 pairs through 400, corrected tails from 401 and both sign intervals")
+
+    tf, tg = bounds(LIMIT + 1, (F(5, 4), 2), (F(7, 4), ".72"))
     assert tf.inside(0, "4e-15") and tg.inside(0, "1e-13")
     assert f.widen(tf.hi).inside("-.07090251036527", "-.07090251036525")
     assert g.widen(tg.hi).inside(".6112961230467", ".6112961230470")
     assert (exact("1.5") * (scale / 2 + exact(3) / (root * 16))).inside(0, ".54")
 
-    tf, tg = tail(F(7, 12), "1.5"), tail(F(13, 12), ".54")
+    tf, tg = bounds(LIMIT + 1, (F(7, 12), "1.5"), (F(13, 12), ".54"))
     assert tf.inside(0, "1e-17") and tg.inside(0, "2.5e-16")
     assert f.inside("-.070902510365261929", "-.070902510365261927")
     assert g.inside(".611296123046817764", ".611296123046817766")
     assert f.widen(tf.hi).inside("-.07090251036526194", "-.07090251036526191")
     assert g.widen(tg.hi).inside(".6112961230468175", ".6112961230468181")
-    print("PASS B: 121 pairs, 5000 coefficient bounds, original and improved tails, both signs")
+    print("PASS G: 121 pairs, 5000 coefficient bounds, original and improved tails, both signs")
 
 
 def binomial_factor(step, value, power):
@@ -514,7 +535,7 @@ def character_products():
             assert exponent > 0 and residue == F(numerator, m)
             assert residue.denominator == m // gcd(numerator, m)
     assert cases == 221
-    print(f"PASS C: 69 denominators, {cases} order cases, bad factors and signed residues")
+    print(f"PASS E: 69 denominators, {cases} order cases, bad factors and signed residues")
 
 
 def cardinal(nodes, x):
@@ -560,7 +581,7 @@ def transfer_checks():
     for nodes in zip(*columns):
         for p, w in zip(nodes, cardinal(nodes, n)):
             weights[p] = w / count
-    assert len(weights) == count * d and max(map(abs, weights.values())) < F(16, count)
+    assert len(weights) == count * d and max(map(abs, weights.values())) == F(1431, 16480) < F(16, count)
     assert sum(map(abs, weights.values())) <= 48
     assert sum(weights.values()) == 1 and sum(p * w for p, w in weights.items()) == n
     # One atom at u=8 of mass 1/37, a_2=0. At each recipient test nearest
@@ -620,7 +641,7 @@ def residues():
     for p in PRIMES:
         for m in range(1, 200 // p + 1):
             assert (u[m * p] - u[m]) % p == 0
-    print("PASS D/E: Fourier modes, irrational atom, Catalan and Gauss identities")
+    print("PASS D/Appendix: Fourier modes, irrational atom, Catalan and Gauss identities")
 
 
 def rejected(check, *args):
@@ -667,7 +688,7 @@ def asymptotic_identities():
     for p in PRIMES[:16]:
         mutations += rejected(square_term, p, 0, -2 * p)
         mutations += rejected(saturation_gap, p, isqrt(4 * p) + 1, 2)
-    print(f"PASS C/G/H: 65 mean constants, 669 square terms, 1338 trace gaps, {mutations} mutations caught")
+    print(f"PASS E/A/C: 65 mean constants, 669 square terms, 1338 trace gaps, {mutations} mutations caught")
     return mutations
 
 
@@ -699,7 +720,7 @@ def principal_parts():
         a = 4 * (b + 2)
         rectangle(a, 2 * (b + a + 2), b)
         mutations += rejected(rectangle, 4 * b, 2 * (b + a + 2), b)
-    print(f"PASS F: {cases} delayed Laurent jets, 16 Gaussian bounds, {mutations} mutations caught")
+    print(f"PASS D: {cases} delayed Laurent jets, 16 Gaussian bounds, {mutations} mutations caught")
     return mutations
 
 
@@ -793,8 +814,47 @@ def periodic_blocks():
 
     contraction(12)
     mutations += rejected(contraction, 7)
-    print(f"PASS G: {cases} cyclotomic blocks, five periods each, contraction, {mutations} mutations caught")
+    print(f"PASS A: {cases} cyclotomic blocks, five periods each, contraction, {mutations} mutations caught")
     return mutations
+
+
+def nonlinear_feedback():
+    z = F(S, exp(exact(12)).lo)
+    theta = F(1, 10**6)
+    assert 584 * z / (1 - z) < F(1, 4)
+    gap = 1 - z - theta
+    kappa = 876 * (4 * (1 / gap - 1) + 12 * z / gap**2)
+    assert kappa < F(89622382059, 10**12) < F(1, 4)
+    # A = J log(1+U/J) by convolution. V is X times its derivative
+    # (Euler operator) computed independently by formal division.
+    for L in [2, 3, 4]:
+        for start in [True, False]:
+            N, J, b = 72, 101, 12 * L
+            D, B, A, U, V = ([F(0)] * (N + 1) for _ in range(5))
+            if start:
+                for i in range(1, L):
+                    D[i] = F((-1) ** i, i + 1)
+                    B[i] = (D[i] + sum((D[k] * B[i - k] for k in range(1, i)), F(0)) / J) / i
+            else:
+                D[L], D[L + 1], D[2 * L + 1] = map(F, [2, -3, 1])
+                B = [x / i if i else F(0) for i, x in enumerate(D)]
+                B[3 * L + 1] = F(1, 17)
+            P = [F(1)] + [F(0)] * N
+            for n in range(1, N + 1):
+                P = [sum((B[j] * P[i - j] for j in range(1, i + 1) if B[j]), F(0)) for i in range(N + 1)]
+                if not any(P):
+                    break
+                for r in range(N // b + 1):
+                    c = F((-1) ** (n - 1) * comb(n + r - 1, r), n * J ** (n - 1) * 31 ** r)
+                    for i in range(r * b, N + 1):
+                        A[i] += c * P[i - r * b]
+            for i in range(1, N + 1):
+                U[i] = B[i] + (U[i - b] / 31 if i >= b else 0)
+                V[i] = i * U[i] - sum((V[k] * U[i - k] for k in range(1, i)), F(0)) / J
+                assert V[i] == i * A[i]
+            j = L if start else 2 * L
+            assert V[:j] == D[:j] and V[j] != D[j]
+    print("PASS A/B: both contractions below 1/4, 6 rational models through order 72")
 
 
 def boundary():
@@ -859,7 +919,7 @@ def boundary():
         for sign in (-1, 1):
             verify_saturation(x, sign * (x - 4 * x**2), sign)
             mutations += rejected(verify_saturation, x, -sign * 4 * x**2, sign)
-    print(f"PASS H: {cases} degree minima, {splits} trace splits, {n} prime weights, "
+    print(f"PASS C: {cases} degree minima, {splits} trace splits, {n} prime weights, "
           f"64 saturation cases, {mutations} mutations caught")
     return mutations
 
@@ -871,9 +931,10 @@ if __name__ == "__main__":
     pi_interval, gamma_interval = constants()
     critical_line(coefficients, pi_interval)
     bessel(root, pi_interval, gamma_interval)
+    nonlinear_feedback()
     character_products()
     transfer_checks()
     residues()
     mutations = asymptotic_identities() + principal_parts() + periodic_blocks() + boundary()
     assert mutations == 462
-    print(f"PASS v3.0.0: all finite certificates (integer and rational arithmetic), {mutations} mutations caught")
+    print(f"PASS v4.0.0: all finite certificates (integer and rational arithmetic), {mutations} mutations caught")

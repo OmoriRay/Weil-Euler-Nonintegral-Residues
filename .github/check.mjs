@@ -5,7 +5,7 @@ import { resolve } from 'node:path';
 import { inflateSync } from 'node:zlib';
 
 const editions = ['main', 'tlms-submission'];
-const version = 'v3.0.0';
+const version = 'v4.0.0';
 const mutations = 462;
 const read = file => readFileSync(file, 'utf8');
 function asciiTree(dir) {
@@ -138,7 +138,7 @@ for (const key of keys(/\\(?:ref|eqref|pageref|cite)(?:\[[^\]]*\])?\{([^}]+)\}/g
 const result = run('python', ['-I', '-B', 'scripts/verify_certificates.py'], '.', '.github/python.log');
 const reports = result.trim().split(/\r?\n/);
 const summary = reports.pop();
-assert.equal(reports.length, 12);
+assert.equal(reports.length, 14);
 assert(reports.every(line => line.startsWith('PASS ')));
 assert(summary.startsWith('PASS ' + version + ': all finite certificates'));
 assert(summary.endsWith(', ' + mutations + ' mutations caught'));
