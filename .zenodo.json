@@ -1,6 +1,6 @@
 {
   "title": "Euler Products with Integral Weil Factors and Nonintegral Logarithmic Residues",
-  "version": "v4.0.0",
+  "version": "v5.0.0",
   "upload_type": "publication",
   "publication_type": "preprint",
   "creators": [
@@ -8,6 +8,6 @@
       "name": "omoriray"
     }
   ],
-  "description": "Integral quadratic Weil products realize arbitrary symmetric simple pole data on selected interior lines at optimal inverse-radius disk mean. In the same degree every integer m >= 2 occurs as the least meromorphic power, with just one nonintegral logarithmic residue. The paper classifies summable boundary spectra, prescribes discrete principal parts, proves a superexponential lattice obstruction and gives character and abelian fourfold examples with exact arithmetic certificates.",
+  "description": "Integral quadratic Weil products realize arbitrary symmetric simple pole data on selected interior lines at optimal inverse-radius disk mean. In the same degree every integer m >= 2 occurs as the least meromorphic power, with just one nonintegral logarithmic residue. The paper classifies summable boundary spectra, prescribes discrete principal parts, proves a superexponential lattice obstruction and gives character and abelian fourfold examples with exact arithmetic certificates. For sparse trace changes it determines the joint Abel limits of differences of negative logarithmic derivatives of normalized symmetric powers. It classifies residues on two constructed supports by truncated moments and an exact test for an atom at zero.",
   "license": "MIT"
 }

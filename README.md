@@ -1,6 +1,6 @@
 # Euler Products with Integral Weil Factors and Nonintegral Logarithmic Residues
 
-**Preprint v4.0.0** by **omoriray**, sole author responsible for the
+**Preprint v5.0.0** by **omoriray**, sole author responsible for the
 mathematics, manuscript and code. Distributed under the [MIT license](LICENSE).
 
 [Paper](paper/main.pdf) | [Submission copy](paper/tlms-submission.pdf) |
@@ -23,12 +23,36 @@ The answer is negative even with an inverse-radius mean.
 | E | Character functional equations give unbounded denominators m = 2^j in degree four with mean 2 log R - 1 - 2 log(pi/4) + O_m(1/log R). |
 | F | A fourfold is a square over every completion. Its central order is two and it has a certified simple zero at 1 + it, 1.36 < t < 1.37. |
 | G | Sixteen nonzero Bessel terms through 400 exclude both reflection signs independently. The appendix gives the 5000-term cross-check. |
+| H | Joint residues of normalized symmetric powers under sparse changes of a common integral trace. A logarithmic deficit removes exactly the moment vectors that cannot carry an atom at zero. |
 
 The appendix also treats the single-prime contrast using Minton's criterion.
 The nonlinear construction in B uses paired negative real poles of
 residues +1 and -1 so the initial Laplace density vanishes at zero.
 
-## Reproduce v4.0.0
+## Theorem H
+
+**Independent review of the new section is pending.** For fixed $d$
+and $c>0$, change zero traces on a prime set of counting function
+$N(x)\sim c\sqrt{x}/\log x$. Use the new minus old **negative**
+logarithmic derivatives in symmetric powers $1,\ldots,d$, with the
+quadratic roots divided by $\sqrt p$. Put
+$V_k(t)=U_k(t/2)-U_k(0)$ and $K=\operatorname{conv}V([-2,2])$.
+
+* Every prescribed support gives the full body $(c/2)K$ for real
+  Abel limits at $1/2$.
+* A support chosen by cubic blocks realizes that whole body as
+  residues. On the specified support with a logarithmic deficit,
+  the residue set is exactly $(c/2)\bigcup_{0\le\lambda<1}\lambda K$.
+* The truncated Hausdorff matrices test membership in $K$. For the
+  deficient support their ranges must also contain the first coordinate
+  vector. Singular matrices can pass. For example, equal mass at 0 and
+  2 passes in degree three.
+
+The constructions continue the derivative differences to $\Re s>1/3$
+with at most a simple pole at $1/2$. They give no continuation claim
+for the individual products and require no geometric realization.
+
+## Reproduce v5.0.0
 
 Run from the repository root with Python assertions enabled.
 
@@ -52,9 +76,10 @@ arithmetic. The appendix specifies the analytic error bounds.
 | F | 12 enclosures using 5120 midpoints and 160 coefficients each |
 | G | 16 pairs through 400, 121 through 5000, coefficient bounds and both tail estimates |
 | A, C and E | 65 mean constants, 669 square terms and 1338 trace gaps |
+| H | 496 exact moment and origin-atom tests in degrees 1 through 8, four invalid sequences and 11373 nonzero trace choices |
 | Appendix | Catalan expansion and Gauss congruences through degree 200 |
 
-The verifier reports 14 groups and requires all 462 negative mutations
+The verifier reports 15 groups and requires all 965 negative mutations
 to be caught. Unexpected exceptions and surviving mutations fail the run.
 
 The second command reruns the certificates, checks the two TeX sources

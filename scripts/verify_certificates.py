@@ -1,4 +1,4 @@
-"""Exact finite certificates for v4.0.0. All interval endpoints are integers."""
+"""Exact finite certificates for v5.0.0. All interval endpoints are integers."""
 from fractions import Fraction as F
 from math import comb, factorial, gcd, isqrt, lcm, prod
 
@@ -924,6 +924,113 @@ def boundary():
     return mutations
 
 
+def ordinary_moments(v):
+    # U_k(t/2) has coefficient (-1)^j binom(k-j,j) at t^(k-2j).
+    m = [F(1)]
+    for k, value in enumerate(v, 1):
+        y = value + (0 if k % 2 else (-1)**(k // 2))
+        m.append(y - sum((-1)**j * comb(k-j, j) * m[k-2*j]
+                         for j in range(1, k // 2 + 1)))
+    return m
+
+
+def hausdorff(m):
+    d = len(m) - 1
+    n = d // 2
+
+    def matrix(size, entry):
+        return [[entry(i+j) for j in range(size)] for i in range(size)]
+
+    if d % 2:
+        return tuple(matrix(n+1, lambda k: 2*m[k] + sign*m[k+1]) for sign in (1, -1))
+    return matrix(n+1, lambda k: m[k]), matrix(n, lambda k: 4*m[k] - m[k+2])
+
+
+def psd_margin(matrix):
+    """Largest removable (0,0) entry, or None if the matrix is not PSD."""
+    # Eliminate from the last row to leave the atom coordinate untouched.
+    while len(matrix) > 1:
+        pivot = matrix[-1][-1]
+        col = matrix[-1][:-1]
+        if pivot < 0 or (pivot == 0 and any(col)):
+            return None
+        matrix = [[x - (col[i]*col[j]/pivot if pivot else 0)
+                   for j, x in enumerate(row[:-1])]
+                  for i, row in enumerate(matrix[:-1])]
+    a = matrix[0][0]
+    return a if a >= 0 else None
+
+
+def sparse_joint():
+    def check_mass(m, mass):
+        residual = [m[0] - mass, *m[1:]]
+        assert all(psd_margin(a) is not None for a in hausdorff(residual))
+
+    def characters(t):
+        u = [1, t]
+        for _ in range(2, 9):
+            u.append(t*u[-1] - u[-2])
+        return u
+
+    cases = mutations = 0
+    for mask in range(1, 32):
+        nodes = [i-2 for i in range(5) if mask & (1 << i)]
+        cost = sum(1 if abs(t) == 2 else 2 for t in nodes)
+        for weights in ([1]*len(nodes), [t+3 for t in nodes]):
+            def average(f):
+                return F(sum(w*f(t) for t, w in zip(nodes, weights)), sum(weights))
+
+            v = [average(lambda t: characters(t)[k]) - characters(0)[k]
+                 for k in range(1, 9)]
+            for d in range(1, 9):
+                m = ordinary_moments(v[:d])
+                assert m == [average(lambda t: t**k) for k in range(d+1)]
+                margins = [psd_margin(a) for a in hausdorff(m)]
+                assert None not in margins
+                factors = (2, 2) if d % 2 else (1, 4)
+                mass = min(b/g for b, g in zip(margins, factors))
+                assert (mass > 0) == (0 in nodes or cost > d)
+                assert mass >= average(lambda t: int(t == 0))
+                check_mass(m, mass)
+                mutations += rejected(check_mass, m, mass + F(1, 1000))
+                cases += 1
+
+    # Half the mass at each of 0 and 2. Singular at d=3 and d=4.
+    m = ordinary_moments(list(map(F, [1, 2, 2, 2])))
+    assert m == [1, 1, 2, 4, 8]
+    for d in (3, 4):
+        a, b = hausdorff(m[:d+1])
+        assert b == [[1 if d == 3 else 2, 0], [0, 0]]
+        assert psd_margin(a) == (1 if d == 3 else F(1, 2))
+        check_mass(m[:d+1], F(1, 2))
+    # Each parity and each matrix in isolation, including a zero diagonal
+    # with nonzero off-diagonal. Only the highest moment is corrupted.
+    for tail, bad in [([1, 0], 0), ([0, 5], 1), ([0, 1, -2], 0), ([0, 1, 2], 1)]:
+        m = list(map(F, [1, *tail]))
+        matrices = hausdorff(m)
+        assert psd_margin(matrices[bad]) is None
+        assert psd_margin(matrices[1-bad]) is not None
+        mutations += rejected(check_mass, m, F(0))
+
+    def mesh(p, t, a):
+        assert a != 0 and a*a <= 4*p
+        if t*t*p < 1:
+            assert a == 1
+        else:
+            assert a*t > 0 and a*a <= t*t*p < (abs(a)+1)**2
+
+    for p in PRIMES:
+        for j in range(-8, 9):
+            a = isqrt(p*j*j) // 4
+            mesh(p, F(j, 4), (-a if j < 0 else a) or 1)
+    for t, a in [(0, 0), (2, 5), (-1, 2)]:
+        mutations += rejected(mesh, 5, t, a)
+    assert cases == 496 and mutations == 503
+    print(f"PASS H: {cases} moment and atom tests, 4 invalid sequences, "
+          f"{17*len(PRIMES)} mesh points, {mutations} mutations caught")
+    return mutations
+
+
 if __name__ == "__main__":
     coefficients, root = local_data()
     eta_checks(coefficients)
@@ -937,4 +1044,6 @@ if __name__ == "__main__":
     residues()
     mutations = asymptotic_identities() + principal_parts() + periodic_blocks() + boundary()
     assert mutations == 462
-    print(f"PASS v4.0.0: all finite certificates (integer and rational arithmetic), {mutations} mutations caught")
+    mutations += sparse_joint()
+    assert mutations == 965
+    print(f"PASS v5.0.0: all finite certificates (integer and rational arithmetic), {mutations} mutations caught")

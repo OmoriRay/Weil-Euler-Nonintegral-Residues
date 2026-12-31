@@ -6,7 +6,7 @@
 \addtolength{\topmargin}{-50pt}
 \usepackage{amsmath,amssymb,amsthm,booktabs}
 \usepackage[hypertexnames=false]{hyperref}
-\hypersetup{hidelinks,pdfauthor={omoriray},pdfsubject={Preprint v4.0.0},
+\hypersetup{hidelinks,pdfauthor={omoriray},pdfsubject={Preprint v5.0.0},
 pdftitle={Euler Products with Integral Weil Factors and Nonintegral Logarithmic Residues}}
 \newcommand{\Q}{\mathbb Q}
 \newcommand{\Z}{\mathbb Z}
@@ -21,11 +21,11 @@ pdftitle={Euler Products with Integral Weil Factors and Nonintegral Logarithmic 
 \newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
 \title[Euler products and nonintegral residues]{Euler Products with Integral Weil Factors and\\ Nonintegral Logarithmic Residues}
 \author{omoriray}
-\date{December 28, 2026 (v4.0.0)}
+\date{January 1, 2027 (v5.0.0)}
 \begin{document}
 \subjclass[2020]{Primary 11M41. Secondary 11G05, 11G10, 30D35}
 \keywords{Euler products, Weil restriction, logarithmic derivatives, simple zeros,
-Dirichlet characters, interpolation, Gauss congruences}
+Dirichlet characters, interpolation, Gauss congruences, truncated moments}
 \begin{abstract}
 We construct integral quadratic Weil Euler products whose logarithmic
 derivatives realize arbitrary symmetric simple pole data on finitely
@@ -40,6 +40,10 @@ Character products give unbounded denominators in degree four.
 A rational fourfold is a square over every completion but its
 $L$-function has a certified noncentral simple zero. A separate
 sixteen-term Mellin test also excludes a meromorphic square root.
+For sparse changes of quadratic traces we determine the joint Abel
+limits of normalized symmetric-power logarithmic derivative differences.
+Two supports of the same asymptotic size have different residue sets,
+distinguished by the possibility of an atom at zero.
 \end{abstract}
 \maketitle
 \section{Introduction}
@@ -52,8 +56,9 @@ lie in $2\pi i\Z$ by the residue theorem, and the local logarithms
 give meromorphic extensions. We ask what arithmetic information at
 the primes can guarantee this condition.
 
-We use arithmetic normalization, with center $1$ for elliptic curves.
-The line $\Re s=1/2$ below is specified in this same variable.
+We use arithmetic normalization, with center $1$ for elliptic curves,
+except in the separate symmetric-power problem of Theorem~\ref{thm:H},
+where the roots have been divided by $\sqrt p$.
 A Weil denominator at $p$ is an integral polynomial with constant
 coefficient one whose reciprocal roots have modulus $\sqrt p$.
 For meromorphic $Q$ we distinguish its Nevanlinna characteristic
@@ -104,6 +109,10 @@ exact interior prescriptions and the contrasting lattice barrier.
 Theorem E uses character functional equations to obtain unbounded
 denominators in degree four at logarithmic mean. Theorems F and G
 give independent tests for a geometric square root.
+Theorem~\ref{thm:H} couples several powers through one sparse sequence
+of integral traces. A second term in the prime count can prevent
+meromorphic realization even when the joint Abel limit exists.
+
 T. and V. Dokchitser \cite[Remark 4]{DD} already exhibited the
 distinction between formal Euler-factor powers and global analytic
 powers. For $480a1$ over
@@ -851,8 +860,8 @@ Theorem~\ref{thm:C}.
 
 \section{Unified transfer, discrete principal parts and the lattice barrier}
 \label{sec:transfer}
-Bochkov and Romanov \cite{BR} prescribe zeros and poles of Helson
-zeta-functions in a strip. Andersson \cite{And} obtains a global
+Bochkov and Romanov \cite[Theorem 2]{BR} prescribe zeros and poles of Helson
+zeta-functions in a strip. Andersson \cite[Theorem 5]{And} obtains a global
 Mittag-Leffler theorem with prescribed divisor in $\Re s<1$ for
 unimodular prime values. We fix the determinant at $p$ and require integral traces.
 The object continued here is the logarithmic derivative. Its residues
@@ -1705,6 +1714,245 @@ The two bounds are below $0.002444074$ and $0.019557574$.
 Adding them outwards proves Theorem G, in particular
 $\phi(1)<-0.068$ and $\Phi'(1)>0.591$.
 
+\section{Joint residues on sparse prime sets}\label{sec:joint}
+Here the same quadratic factor governs every coordinate. Fix $c>0$
+and an integer $d\ge1$. On a set $S$ of primes with
+\[
+ N_S(x)=\#\{p\in S:p\le x\}\sim c\sqrt x/\log x
+\]
+replace $1+pX^2$ by $1-a_pX+pX^2$, with $a_p$ integral and
+$0<|a_p|\le2\sqrt p$. Keep the other quadratic Weil factors unchanged.
+Divide both reciprocal roots by $\sqrt p$, writing the new pair as
+$z_p,z_p^{-1}$ with $|z_p|=1$ and $t_p=z_p+z_p^{-1}=a_p/\sqrt p$.
+The old normalized pair on $S$ is $i,-i$. For $1\le k\le d$ put
+\[
+ L_{k,\rm new}(s)=\prod_p\prod_{b=0}^k
+ (1-z_p^{k-2b}p^{-s})^{-1},\qquad
+ D_k=-\frac{L'_{k,\rm new}}{L_{k,\rm new}}
+      +\frac{L'_{k,\rm old}}{L_{k,\rm old}},
+\]
+using the corresponding old roots for the old product. Here and below
+the unchanged factors are taken reciprocal with determinant $p$.
+We start on $\Re s>1$. Thus $D=(D_1,\ldots,D_d)$ uses the
+\emph{negative} logarithmic derivatives, new minus old.
+
+Write $C_k(t)=U_k(t/2)$ for the monic Chebyshev polynomials of the
+second kind, so $C_0=1$, $C_1=t$ and $C_{k+1}=tC_k-C_{k-1}$. Set
+\[
+ V_k(t)=C_k(t)-C_k(0),\qquad V=(V_1,\ldots,V_d),\qquad
+ K=\operatorname{conv} V([-2,2])\subset\mathbb R^d.
+\]
+By a meromorphic residue vector we mean $\res_{s=1/2}D$ for a
+meromorphic extension to a neighborhood of $1/2$, using zero for a
+regular component. An Abel vector is $\lim_{h\downarrow0}hD(1/2+h)$
+when this limit exists.
+
+\begin{theorem}\label{thm:H}
+For every prescribed $S$ as above the Abel vectors fill $(c/2)K$.
+Every meromorphic residue vector lies in this body and the poles
+at $1/2$ are at most simple. There is a single choice of $S$ on
+which the whole body occurs as meromorphic residues.
+
+More precisely, put $\rho(u)=c/(2\sqrt u\log u)$ and
+$I_j=[j^3,(j+1)^3)$. For $\eta=0,1$ form $S_\eta$ by taking any
+\[
+ \left\lfloor\int_{I_j}\rho(u)(1-\eta/\log u)\,du\right\rfloor
+\]
+primes in each sufficiently late block and none earlier. Both sets
+have the required asymptotic. The residue sets on $S_0,S_1$ are
+respectively $(c/2)K$ and
+\begin{equation}\label{eq:deficient}
+ \frac c2 K_*,\qquad K_*=\bigcup_{0\le\lambda<1}\lambda K.
+\end{equation}
+Every vector $r$ in the stated set for each of these supports admits
+a realization
+\begin{equation}\label{eq:joint}
+ D(s)=\frac r{s-1/2}+G(s),\qquad G\ \text{holomorphic on }\Re s>1/3.
+\end{equation}
+The matrix test below decides both memberships, including singular cases.
+\end{theorem}
+
+The Helson prescriptions in Section~\ref{sec:transfer} use freely
+chosen unimodular values. In a joint setting Andiles
+\cite[Corollary 13.2]{Andiles} treats convex hulls of rank-one
+prime correlation matrices and controls the error by a convergent
+Dirichlet series. Gu and Iskander \cite[Corollary 13.2]{GI} couple
+standard and selected exterior or symmetric powers of common local
+data in degree at least nine, with conditions on twists. Here all
+coordinates come from one integral quadratic trace at each changed
+prime. We ask which residues survive a prescribed sparse support.
+Neither comparison is needed for the proof.
+
+\subsection{Abel vectors on a given support}
+Since $C_k(z+z^{-1})=\sum_{b=0}^k z^{k-2b}$, expanding at the primes gives
+\[
+ D(s)=\sum_{p\in S}V(t_p)(\log p)p^{-s}+H(s).
+\]
+Indeed the $j$th power uses $C_k(z_p^j+z_p^{-j})-C_k(i^j+i^{-j})$,
+bounded by $2(k+1)$. For $j\ge2$ the combined series converges normally
+on $\Re s>1/4$ by comparison on $\Re s\ge\sigma>1/4$ with
+$\sum_{p\in S}(\log p)p^{-2\sigma}$, using $N_S$. Thus $H$ is
+holomorphic there and the first powers converge absolutely for $\Re s>1/2$.
+
+Partial summation gives $B(x)=\sum_{p\in S,\ p\le x}\log p\sim c\sqrt x$,
+since $\int_2^x N_S(u)\,du/u=o(\sqrt x)$. Hence for real $h>0$,
+\[
+ P_S(h)=\sum_{p\in S}(\log p)p^{-1/2-h},\qquad
+ hP_S(h)=h(1/2+h)\int_1^\infty B(x)x^{-3/2-h}\,dx\longrightarrow c/2.
+\]
+For the error, bound $|B(x)-c\sqrt x|$ by $\epsilon\sqrt x$ on a tail
+and let $h$ tend to zero on the remaining compact interval.
+Dividing the first powers by $P_S(h)$ gives a convex average in
+the compact set $K$. This proves the upper inclusion and boundedness
+of $hD(1/2+h)$, excluding higher poles in the meromorphic case.
+
+Conversely write $v\in K$ as $\sum_i w_i V(t_i)$ with at most $d+1$
+nodes by Carath\'eodory's theorem. In consecutive groups of $1,2,3,\ldots$
+primes of $S$ in increasing order allocate the nodes in proportions $w_i$,
+rounding down and distributing the remaining places one per node.
+The discrepancies through $M$ primes are $O_d(\sqrt M)$, including
+the unfinished group. At a prime assigned to $t_i$, round $t_i\sqrt p$
+towards zero, replacing zero output by $1$. This gives an allowed
+nonzero trace with $|t_p-t_i|\le2/\sqrt p$. Since $V$ is Lipschitz,
+the unweighted sum through $x$ is $vN_S(x)+o(N_S(x))$.
+Partial summation and the same integral limit now give $(c/2)v$.
+This argument on arbitrary $S$ gives only the Abel assertion.
+
+\subsection{Block construction and continuation}
+Each block contains $\gg j^2/\log j$ primes by the short interval
+bound recorded in \cite[(1.3)]{AL}, applied at $(j+1)^3$ with exponent
+$2/3$ (see also \cite{Hux}). Demand is $O_c(\sqrt j/\log j)$.
+Fix a sufficiently large starting cube $X_0$. Summing rounding errors
+and allowing the entire last block gives
+\[
+ N_{S_\eta}(x)=\int_{X_0}^x\rho(u)(1-\eta/\log u)\,du+O_c(x^{1/3})
+ \sim c\sqrt x/\log x.
+\]
+For $S_0$ take $\lambda=1$. For $S_1$ fix any $0\le\lambda<1$.
+In each sufficiently late block select
+$\lfloor\lambda\int_{I_j}\rho(u)\,du\rfloor$ of its primes, possible
+since $1-1/\log u\ge\lambda$ eventually in the latter case.
+Allocate these selected primes to the nodes for $v$ as before, now
+rounding the counts within each block. Give every spare prime trace $1$.
+Their first powers converge normally on $\Re s>0$, since
+$V(1/\sqrt p)=O_d(p^{-1/2})$ and the support is sparse. For their
+higher powers we use only the bound on $\Re s>1/4$ above.
+
+On the selected primes the total mesh error through $x$ is
+$O_d(\sum_{p\in S_\eta,\ p\le x}p^{-1/2})=O_{c,d}(1+\log\log x)$
+by partial summation. Thus, allowing constants to depend on the
+starting blocks and $\lambda$, the sum of $V(t_p)$ through $x$
+over selected primes equals
+$\lambda v\int_{X_0}^x\rho(u)\,du+O(x^{1/3})$. Weighting by $\log p$
+gives the corresponding sum
+\[
+ A(x)=c\lambda v\sqrt x+O(x^{1/3}\log x).
+\]
+The selected first powers equal $s\int_1^\infty A(x)x^{-s-1}\,dx$
+for $\Re s>1/2$. Subtracting the main term inside the integral gives
+a holomorphic remainder on $\Re s>1/3$, while the main term contributes
+$sc\lambda v/(s-1/2)$. This proves \eqref{eq:joint} with $r=c\lambda v/2$,
+including $\lambda=0$. We continue only the constructed differences.
+No continuation of either product, functional equation or geometric
+realization follows.
+
+\subsection{Hausdorff matrices and the origin}
+For a proposed $v=2r/c\in\mathbb R^d$ define a linear functional $L$
+on polynomials through degree $d$ by $L(1)=1$ and
+$L(C_k)=v_k+C_k(0)$ for $1\le k\le d$. Compute $m_j=L(t^j)$ by
+triangular inversion, possible since each $C_k$ is monic.
+Write $M_b(g)=(L(t^{i+j}g))_{0\le i,j\le b}$. Use the following pair:
+\begin{equation}\label{eq:hausdorff}
+ \begin{array}{c|cc}
+ d=2n & M_n(1) & M_{n-1}(4-t^2)\\
+ d=2n+1 & M_n(2+t) & M_n(2-t).
+ \end{array}
+\end{equation}
+In particular the odd row includes two scalars for $d=1$.
+
+\begin{prop}
+Membership in $K$ is equivalent to positive semidefiniteness of
+both matrices in \eqref{eq:hausdorff}. For $v\in K$, we have $v\in K_*$
+if and only if $e_0=(1,0,\ldots,0)^T$ lies in the range of each
+matrix in its own dimension.
+\end{prop}
+\begin{proof}
+The first equivalence is the classical truncated Hausdorff criterion
+on $[-2,2]$ \cite[Theorem 5.39]{Laurent}. Indeed a representing
+probability measure gives $v=\int V\,d\mu$ and conversely.
+For completeness, the matrices test positivity on $gf^2$ for
+$\deg f\le b$. Every polynomial $q$ nonnegative on the interval of
+degree at most $d$ is a sum of these forms. To see this, put
+\[
+ t=2(1-u^2)/(1+u^2),\qquad R(u)=(1+u^2)^d q(t).
+\]
+This even polynomial is nonnegative on the real line and is a sum
+of squares of two real polynomials of degree at most $d$, by factoring
+conjugate roots and halving real multiplicities (the zero case is
+immediate). Averaging at $u$ and $-u$ splits the squares into
+$A(u^2)^2$ and $u^2 B(u^2)^2$, with $\deg A\le\lfloor d/2\rfloor$
+and $\deg B\le\lfloor(d-1)/2\rfloor$. Divide by $(1+u^2)^d$ and use
+$u^2=(2-t)/(2+t)$. Clearing the denominators of $A,B$ inside their
+squares leaves, up to positive constants, the respective factors
+$1,4-t^2$ for even $d$ and $2+t,2-t$ for odd $d$. This proves the
+claim by polynomial identity. Separation from the compact convex
+hull of $(1,t,\ldots,t^d)$ would now give such a $q$ with $L(q)<0$.
+The criterion also works for arbitrary nonnegative mass by scaling,
+since a positive functional of mass zero vanishes by testing
+$\|f\|_\infty\pm f$.
+
+As $V(0)=0$, \eqref{eq:deficient} says exactly that some representing
+law charges zero. Indeed one can add mass $1-\lambda$ at zero to
+a law scaled by $\lambda$, or remove the atom and renormalize,
+with the pure atom giving $v=0$. Subtracting $\epsilon\delta_0$
+changes each matrix $M=M_b(g)$ to
+$M-\epsilon g(0)e_0e_0^T$, with $g(0)>0$. For positive semidefinite
+$M$ this remains positive semidefinite for some $\epsilon>0$ exactly
+when $e_0\perp\ker M$. Necessity follows by testing kernel vectors.
+For sufficiency restrict to the range, where $M$ is positive definite,
+and take a common sufficiently small $\epsilon$ for both matrices.
+The mass version of the criterion gives the residual measure.
+\end{proof}
+
+\subsection{The logarithmic shortfall}
+The counting estimate for $S_1$ gives, after weighting by $\log p$,
+an error $O(x^{1/3}\log x)$ relative to the weighted density integral.
+Its Mellin contribution stays bounded as $h\downarrow0$. Consequently
+\begin{equation}\label{eq:shortfall}
+ P_{S_1}(h)=\frac c2\int_{X_0}^\infty
+ u^{-1-h}(1-1/\log u)\,du
+ +O(1)=\frac c{2h}-\frac c2\log(1/h)+O(1).
+\end{equation}
+Indeed the subtracted integral becomes
+$\int_{h\log X_0}^\infty e^{-y}\,dy/y$ and $e^{-y}=1+O(y)$ near zero.
+
+Suppose $v\in K\setminus K_*$. A failed range test gives a kernel
+vector of some $M_b(g)$ whose first entry is nonzero. Read it as the
+coefficient vector of $f$. Then $q=gf^2$ is nonnegative on $[-2,2]$,
+has degree at most $d$, and satisfies $q(0)>0$ and $L(q)=0$.
+The $V_k$ form a basis of polynomials of degree at most $d$ vanishing
+at zero, so for a real linear form $\ell$,
+\[
+ \ell V(t)=1-q(t)/q(0)\le1,\qquad \ell v=L(1-q/q(0))=1.
+\]
+Hence $\ell D(1/2+h)\le P_{S_1}(h)+O(1)$ by the higher-power bound.
+A meromorphic realization would give $c/(2h)+O(1)$ on the left,
+contradicting \eqref{eq:shortfall}. This proves the reverse inclusion
+in \eqref{eq:deficient} and completes Theorem~\ref{thm:H}.
+
+For $d=2$ one has $V(t)=(t,t^2)$. The two matrices give exactly
+$r_1^2\le(c/2)r_2$ and $0\le r_2\le2c$. On $S_1$ both inequalities
+$r_1^2\le(c/2)r_2$ and $r_2\le2c$ must be strict except at the
+origin, which is allowed. In particular $r_1=c$ is possible as an
+Abel coordinate but excluded for residues there. For $d=3$ the law
+$(\delta_0+\delta_2)/2$ gives $v=(1,2,2)$ and
+\[
+ M_1(2+t)=\begin{pmatrix}3&4\\4&8\end{pmatrix},\qquad
+ M_1(2-t)=\begin{pmatrix}1&0\\0&0\end{pmatrix}.
+\]
+Both ranges contain $e_0$. Requiring positive definiteness would
+discard this attainable boundary point.
+
 \section{Scope of the obstruction}
 Question 1.1 has a negative answer even at the smallest possible
 order of the disk mean. The table uses good-prime degrees and
@@ -1726,6 +1974,8 @@ records the distinction between selected lines and a complete divisor.
 In D the barrier requires the entire pole set to lie in finitely
 many vertical lattices. In C constant saturation forces an interior
 real pole, without classifying every possible interior divisor.
+Theorem H concerns a different normalization and only differences
+of logarithmic derivatives, so it has no disk mean entry.
 A--D impose no functional equation. E uses character equations
 at two arguments. F and G use the completion of the square and
 rule out a meromorphic root. Whether comparable prescriptions
@@ -2009,11 +2259,50 @@ for reciprocity and trace. For \eqref{eq:second} we test 64
 conductor splits and $M=1$, including the factor $2^2/4^4$
 in $\exp(c/r)$ from the two affine arguments. There are also
 669 prime-square identities and 1338 trace gap checks.
-The 462 negative tests perturb input data and require an assertion
+
+\subsection{Sparse joint residues}
+For Theorem~\ref{thm:H} take all 31 nonempty subsets of
+$\{-2,-1,0,1,2\}$, with equal weights or weights proportional to
+$t+3$, in degrees one through eight. For each of these 496 cases
+compare the recurrence for $C_k$ followed by triangular inversion
+using coefficients $(-1)^j\binom{k-j}{j}$ at $t^{k-2j}$ with direct
+ordinary moments. Eliminate the matrices from the last diagonal entry
+by exact Schur complements. A zero pivot requires a zero remaining
+row. The last scalar divided by $g(0)$ is the largest removable
+origin mass for that matrix. Test the smaller bound in both matrices
+and reject an increase by $1/1000$.
+
+Independently, if zero is absent, a nonnegative polynomial vanishing
+on the nodes and positive at zero needs degree at least twice the
+number of interior nodes plus the number of endpoints. The product
+of squared interior factors and inward endpoint factors attains this
+degree. By the kernel argument and integration against any representing
+law, the mass bound is zero exactly when this degree is at most $d$
+and zero is absent. We include singular admissible cases in both
+parities. Four invalid moment tails after $m_0=1$ are
+$(1,0),(0,5),(0,1,-2),(0,1,2)$, each failing just one matrix.
+We also check the nonzero trace rounding at the 17 quarter steps
+in $[-2,2]$ for all 669 primes through 5000, rejecting a zero,
+an excessive magnitude and a wrong sign at $p=5$.
+
+The 965 negative tests perturb input data and require an assertion
 failure for each perturbation. These finite models do not certify
 asymptotic prime estimates or replace the convergence arguments.
 
 \begin{thebibliography}{99}
+\bibitem{AL} R. Alweiss and S. Luo, Bounded gaps between primes in
+short intervals, \arx{1707.05437} (2017).
+\bibitem{Andiles} A. Andiles,
+\href{https://pdfs.semanticscholar.org/d1cf/a585274c42df3010d41b74099e0f4a059d07.pdf}{Helson
+zeta functions and prime correlations in degree four}, preprint.
+\bibitem{GI} Q. Gu and J. Iskander,
+\href{https://hexagonmath.org/pdf/2612.02573v4}{The Riemann hypothesis,
+the orthogonality conjectures and the degree conjecture fail in the
+Selberg class}, Hexagon 2612.02573v4 (2026).
+\bibitem{Laurent} M. Laurent,
+\href{https://homepages.cwi.nl/~monique/files/moment-ima-update.pdf}{Sums
+of squares, moment matrices and optimization over polynomials},
+updated survey, Theorem 5.39.
 \bibitem{CKD} L. Cowland Kellock and V. Dokchitser,
 Root numbers and parity phenomena, \arx{2303.07883} (2023).
 \bibitem{JY} D. R. Johnston and A. Yang, Some explicit estimates

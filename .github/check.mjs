@@ -5,8 +5,8 @@ import { resolve } from 'node:path';
 import { inflateSync } from 'node:zlib';
 
 const editions = ['main', 'tlms-submission'];
-const version = 'v4.0.0';
-const mutations = 462;
+const version = 'v5.0.0';
+const mutations = 462 + 503;
 const read = file => readFileSync(file, 'utf8');
 function asciiTree(dir) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -105,6 +105,13 @@ const main = readFileSync('paper/main.tex');
 assert(main.equals(readFileSync('paper/tlms-submission.tex')), 'Editions differ');
 assert(!main.some(b => b > 127), 'Non-ASCII TeX source');
 const source = main.toString('ascii');
+assert(!source.includes('\r'), 'Use LF in both editions');
+assert.deepEqual([...source.matchAll(/\\begin\{theorem\}\\label\{thm:([A-Z])\}/g)]
+  .map(m => m[1]), [...'ABCDEFGH']);
+for (const label of ['eq:joint', 'eq:deficient', 'eq:hausdorff', 'eq:shortfall']) {
+  assert(source.includes('\\label{' + label + '}'), label);
+  assert(source.includes('\\eqref{' + label + '}'), label);
+}
 assert.match(source, /% BEGIN_DISCLOSURE\s+\\paragraph\{Methodology and AI Assistance Disclosure\}[^%]+% END_DISCLOSURE/);
 assert.match(source, /% BEGIN_DISCLOSURE[^%]*OpenAI Codex[^%]*omoriray is\s+the sole author and takes full responsibility[^%]*% END_DISCLOSURE/);
 assert.deepEqual(source.match(/\\author\{[^}]*\}/g), ['\\author{omoriray}']);
@@ -113,7 +120,10 @@ assert.doesNotMatch(source, /verify\\?_certificates|scripts[\\/]|\.github[\\/]/i
 const zenodo = JSON.parse(read('.zenodo.json'));
 assert.deepEqual(zenodo.creators, [{ name: 'omoriray' }]);
 assert.equal(zenodo.version, version);
+assert(zenodo.description.includes('symmetric powers'));
 const citation = read('CITATION.cff');
+assert(citation.includes('Please cite the ' + version + ' preprint'));
+assert.match(citation, /^  year: 2027$/m);
 assert.deepEqual([...citation.matchAll(/^[ \t]*- name: "([^"]+)"/gm)].map(m => m[1]),
   ['omoriray', 'omoriray']);
 assert.deepEqual([...citation.matchAll(/^[ \t]*title: "([^"]+)"/gm)].map(m => m[1]),
@@ -124,21 +134,33 @@ assert(source.includes('pdfauthor={omoriray}'));
 assert(source.includes('pdftitle={' + zenodo.title + '}'));
 assert(source.includes('pdfsubject={Preprint ' + version + '}'));
 assert(source.includes('(' + version + ')}'));
+assert(source.includes('\\date{January 1, 2027 (' + version + ')}'));
 const readme = read('README.md');
 assert(readme.startsWith('# ' + zenodo.title + '\n'));
 assert(readme.includes('**Preprint ' + version + '**'));
+assert(readme.includes('## Reproduce ' + version));
+assert(readme.includes('reports 15 groups'));
 assert(readme.includes('all ' + mutations + ' negative mutations'));
 assert(source.includes('The ' + mutations + ' negative tests'));
 const keys = pattern => [...source.matchAll(pattern)].map(m => m[1]);
 const labels = keys(/\\(?:label|bibitem)\{([^}]+)\}/g);
 assert.equal(labels.length, new Set(labels).size);
+const bibliography = keys(/\\bibitem\{([^}]+)\}/g);
+const citations = keys(/\\cite(?:\[[^\]]*\])?\{([^}]+)\}/g)
+  .flatMap(group => group.split(',').map(key => key.trim()));
+for (const key of citations) assert(bibliography.includes(key), key);
+for (const key of ['BR', 'And', 'Andiles', 'GI', 'Laurent', 'AL']) {
+  assert(citations.includes(key), key);
+}
 for (const key of keys(/\\(?:ref|eqref|pageref|cite)(?:\[[^\]]*\])?\{([^}]+)\}/g)) {
   for (const item of key.split(',')) assert(labels.includes(item.trim()), key);
 }
 const result = run('python', ['-I', '-B', 'scripts/verify_certificates.py'], '.', '.github/python.log');
 const reports = result.trim().split(/\r?\n/);
 const summary = reports.pop();
-assert.equal(reports.length, 14);
+assert.equal(reports.length, 15);
+assert.equal(reports.filter(line => !line.startsWith('PASS H:')).length, 14);
+assert.equal(reports.at(-1), 'PASS H: 496 moment and atom tests, 4 invalid sequences, 11373 mesh points, 503 mutations caught');
 assert(reports.every(line => line.startsWith('PASS ')));
 assert(summary.startsWith('PASS ' + version + ': all finite certificates'));
 assert(summary.endsWith(', ' + mutations + ' mutations caught'));
