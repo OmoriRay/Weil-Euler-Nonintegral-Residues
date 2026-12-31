@@ -31,7 +31,10 @@ residues +1 and -1 so the initial Laplace density vanishes at zero.
 
 ## Theorem H
 
-**Independent review of the new section is pending.** For fixed $d$
+The new section passed an independent AI review and finite certificate checks.
+External peer review remains outstanding.
+
+For fixed $d$
 and $c>0$, change zero traces on a prime set of counting function
 $N(x)\sim c\sqrt{x}/\log x$. Use the new minus old **negative**
 logarithmic derivatives in symmetric powers $1,\ldots,d$, with the
@@ -48,7 +51,7 @@ $V_k(t)=U_k(t/2)-U_k(0)$ and $K=\operatorname{conv}V([-2,2])$.
   vector. Singular matrices can pass. For example, equal mass at 0 and
   2 passes in degree three.
 
-The constructions continue the derivative differences to $\Re s>1/3$
+The cubic-block constructions continue the derivative differences to $\Re s>1/3$
 with at most a simple pole at $1/2$. They give no continuation claim
 for the individual products and require no geometric realization.
 
